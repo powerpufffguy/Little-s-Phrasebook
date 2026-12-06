@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Little's Word Album</title>
+<meta name="theme-color" content="#ffe9a8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Word Album">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mitr:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, game-like for an A1 learner
+   IDEA: a sticker album — every word you can type from memory becomes a collected sticker
+   PICTURE: one huge picture card on a sunny page; the working game is the picture
+   COLOUR and TYPE: sunflower yellow field, deep ink, coral accent; Baloo 2 + Mitr for Thai
+   LAYOUT: one centred column, thumb-reachable buttons, map of album pages on home */
+:root{color-scheme:light dark;--bg:light-dark(#ffe9a8,#1b1830);--card:light-dark(#fffdf6,#2a2545);--ink:light-dark(#22193d,#f5f1ff);--mute:light-dark(#6c5f86,#b5aacd);--acc:#ff5a5f;--ok:#1fa37a;--line:light-dark(#22193d22,#ffffff1f);--sh:light-dark(#22193d,#000)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Baloo 2','Mitr',system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.th,.tfont{font-family:'Mitr','Baloo 2',sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border-radius:16px;border:2px solid var(--ink);background:var(--card);padding:8px 18px;font-weight:700;box-shadow:0 4px 0 var(--sh);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:#fff}
+button[disabled]{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,14px);max-width:760px;margin:0 auto}
+header h1{margin:0;font-size:clamp(24px,6vw,34px);line-height:1.05;font-weight:800}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.chip b{color:var(--acc)}
+main{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--sh);padding:clamp(16px,4vw,28px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}.row.c{justify-content:center}
+.grow{flex:1}
+h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
+.mute{color:var(--mute);font-size:15px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+</style>
+<header>
+  <h1>Little's<br>Word Album</h1>
+  <div class="chips" id="chips"></div>
+</header>
+<style>
+.hero{display:grid;gap:14px;margin-bottom:18px}
+.today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.big-n{font-size:clamp(40px,11vw,64px);font-weight:800;line-height:1;color:var(--acc)}
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.page{text-align:left;padding:16px;border-radius:22px;display:grid;gap:8px;min-height:150px;align-content:start}
+.page.on{outline:4px solid var(--acc);outline-offset:3px}
+.page .em{font-size:30px;letter-spacing:4px;line-height:1.2}
+.page.lock{filter:grayscale(1);opacity:.55}
+.page h3{margin:0;font-size:22px;line-height:1.1}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.sk{display:grid;justify-items:center;gap:0;padding:8px 4px;min-height:96px;border-radius:16px;font-size:13px;font-weight:700;box-shadow:0 3px 0 var(--sh)}
+.sk .e{font-size:38px;line-height:1.15}
+.sk.no{box-shadow:none;border-style:dashed;background:transparent}
+.sk.no .e{filter:grayscale(1) brightness(.2);opacity:.18}
+.sk.gold{border:3px solid #e9a500;background:color-mix(in srgb,#ffd23f 35%,var(--card))}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:4px 0 10px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.tabs button{flex:1 1 140px}
+</style>
+<main id="app"><p class="mute">กำลังโหลด…</p></main>
+<style>
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.top .bar{flex:1}
+.step{font-weight:700;font-size:15px;white-space:nowrap}
+.stage{display:grid;justify-items:center;gap:6px;text-align:center}
+.pic{font-size:clamp(110px,34vw,170px);line-height:1.1;width:min(100%,280px);aspect-ratio:1;display:grid;place-items:center;background:var(--bg);border:2px solid var(--ink);border-radius:28px;box-shadow:inset 0 -10px 0 var(--line)}
+.word{font-size:clamp(38px,10vw,58px);font-weight:800;line-height:1.05}
+.th{font-size:22px;color:var(--mute)}
+.sw{display:inline-flex;align-items:flex-end;flex-wrap:wrap;justify-content:center}
+.sy{display:flex;flex-direction:column;align-items:center;padding:0 1px}
+.sy i{width:.2em;height:.2em;border-radius:50%;background:var(--mute);margin-bottom:.12em}
+.sy.st{color:#f5741f}
+.sy.st i{width:.36em;height:.36em;background:#f5741f}
+.sy.gap{margin-left:.3em}
+.spk{min-height:44px;padding:6px 14px;display:inline-flex;gap:6px;align-items:center}
+.spk svg{width:22px;height:22px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:420px;margin-top:8px}
+.opts button{font-size:clamp(54px,16vw,78px);min-height:110px;line-height:1}
+.opts button.good{background:var(--ok);border-color:var(--ok)}
+.opts button.bad{background:var(--acc);opacity:.6}
+.slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.slots span{width:34px;height:44px;border-bottom:4px solid var(--ink);font-size:28px;font-weight:800;display:grid;place-items:center}
+.slots span.gap{border:0;width:14px}
+.ans{width:100%;max-width:420px;font-size:26px;text-align:center;padding:10px;border:2px solid var(--ink);border-radius:16px;background:var(--bg);font-weight:700}
+.fb{width:100%;max-width:440px;border-radius:18px;padding:12px 14px;margin-top:6px;font-weight:700}
+.fb.g{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+.fb.b{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+.fb.m{background:color-mix(in srgb,#ffb020 30%,transparent)}
+.timer{height:16px}
+.timer i{background:var(--ok)}
+.score{font-size:46px;font-weight:800;line-height:1}
+</style>
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}
+.stat{border:2px solid var(--ink);border-radius:18px;padding:10px 14px;background:var(--bg)}
+.stat .n{font-size:34px;font-weight:800;line-height:1.1}
+.stat .l{font-size:14px;color:var(--mute)}
+.list{display:grid;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0}
+.list .e{font-size:32px}
+.catrow{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:6px 0}
+.catrow span:last-child{text-align:right;font-weight:700;white-space:nowrap}
+textarea{width:100%;min-height:90px;border:2px solid var(--ink);border-radius:14px;padding:10px;background:var(--bg);font-size:16px;font-family:monospace}
+.set{display:grid;gap:10px;margin-top:16px}
+.set input{font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)}
+.note{font-size:14px;color:var(--mute)}
+</style>
+
+<script>
+{
+const CATS=[
+{id:'food',name:'Food',th:'อาหาร',list:`apple|🍎|แอปเปิล
+banana|🍌|กล้วย
+orange|🍊|ส้ม
+grapes|🍇|องุ่น|grape
+watermelon|🍉|แตงโม
+strawberry|🍓|สตรอว์เบอร์รี
+mango|🥭|มะม่วง
+pineapple|🍍|สับปะรด
+lemon|🍋|มะนาว|lime
+carrot|🥕|แครอท
+tomato|🍅|มะเขือเทศ
+potato|🥔|มันฝรั่ง
+corn|🌽|ข้าวโพด
+egg|🥚|ไข่
+bread|🍞|ขนมปัง
+rice|🍚|ข้าว
+noodles|🍜|ก๋วยเตี๋ยว|noodle
+cheese|🧀|ชีส
+milk|🥛|นม
+water|💧|น้ำ
+coffee|☕|กาแฟ
+tea|🍵|ชา|green tea
+cake|🍰|เค้ก
+cookie|🍪|คุกกี้|biscuit
+ice cream|🍦|ไอศกรีม|icecream
+chocolate|🍫|ช็อกโกแลต
+candy|🍬|ลูกอม|sweet,sweets
+pizza|🍕|พิซซา
+hamburger|🍔|แฮมเบอร์เกอร์|burger
+chicken|🍗|ไก่
+meat|🥩|เนื้อ|steak,beef
+soup|🥣|ซุป
+salt|🧂|เกลือ
+honey|🍯|น้ำผึ้ง
+sandwich|🥪|แซนด์วิช`},
+{id:'animals',name:'Animals',th:'สัตว์',list:`dog|🐕|หมา|puppy
+cat|🐈|แมว|kitten
+bird|🐦|นก
+fish|🐟|ปลา
+cow|🐄|วัว
+pig|🐖|หมู
+horse|🐎|ม้า
+sheep|🐑|แกะ
+goat|🐐|แพะ
+duck|🦆|เป็ด
+rabbit|🐇|กระต่าย|bunny
+mouse|🐁|หนู|rat
+elephant|🐘|ช้าง
+tiger|🐅|เสือ
+lion|🦁|สิงโต
+monkey|🐒|ลิง
+bear|🐻|หมี
+snake|🐍|งู
+frog|🐸|กบ
+turtle|🐢|เต่า|tortoise
+bee|🐝|ผึ้ง
+butterfly|🦋|ผีเสื้อ
+ant|🐜|มด
+spider|🕷️|แมงมุม
+giraffe|🦒|ยีราฟ
+zebra|🦓|ม้าลาย
+crocodile|🐊|จระเข้|alligator
+whale|🐋|วาฬ
+dolphin|🐬|โลมา
+shark|🦈|ฉลาม
+penguin|🐧|เพนกวิน
+owl|🦉|นกฮูก
+camel|🐫|อูฐ
+kangaroo|🦘|จิงโจ้
+deer|🦌|กวาง`},
+{id:'home',name:'Home',th:'ของในบ้าน',list:`house|🏠|บ้าน|home
+door|🚪|ประตู
+window|🪟|หน้าต่าง
+bed|🛏️|เตียง
+chair|🪑|เก้าอี้
+sofa|🛋️|โซฟา|couch
+toilet|🚽|โถส้วม
+bathtub|🛁|อ่างอาบน้ำ|bath,tub
+shower|🚿|ฝักบัว
+key|🔑|กุญแจ
+clock|⏰|นาฬิกา|alarm clock
+phone|📱|โทรศัพท์|telephone,mobile phone,smartphone,mobile
+television|📺|โทรทัศน์|tv
+computer|💻|คอมพิวเตอร์|laptop
+book|📖|หนังสือ
+pen|🖊️|ปากกา
+pencil|✏️|ดินสอ
+scissors|✂️|กรรไกร
+plate|🍽️|จาน|dish
+spoon|🥄|ช้อน
+knife|🔪|มีด
+broom|🧹|ไม้กวาด
+soap|🧼|สบู่
+toothbrush|🪥|แปรงสีฟัน
+mirror|🪞|กระจก
+bag|👜|กระเป๋า|handbag,purse
+umbrella|☂️|ร่ม
+box|📦|กล่อง
+candle|🕯️|เทียน
+picture|🖼️|รูปภาพ|painting`},
+{id:'body',name:'Body & People',th:'ร่างกายและคน',list:`eye|👁️|ตา|eyes
+ear|👂|หู|ears
+nose|👃|จมูก
+mouth|👄|ปาก|lips
+tooth|🦷|ฟัน|teeth
+tongue|👅|ลิ้น
+hand|✋|มือ|hands
+foot|🦶|เท้า|feet
+leg|🦵|ขา|legs
+arm|💪|แขน|arms
+finger|☝️|นิ้ว|fingers
+face|😀|หน้า
+brain|🧠|สมอง
+heart|❤️|หัวใจ
+bone|🦴|กระดูก
+baby|👶|ทารก
+boy|👦|เด็กผู้ชาย
+girl|👧|เด็กผู้หญิง
+man|👨|ผู้ชาย
+woman|👩|ผู้หญิง|lady
+family|👪|ครอบครัว`},
+{id:'clothes',name:'Clothes',th:'เสื้อผ้า',list:`shirt|👕|เสื้อ|t-shirt,tshirt
+dress|👗|ชุดกระโปรง
+jeans|👖|กางเกงยีนส์|pants,trousers
+shoes|👟|รองเท้า|shoe,sneakers,trainers
+socks|🧦|ถุงเท้า|sock
+cap|🧢|หมวกแก๊ป
+hat|👒|หมวก
+coat|🧥|เสื้อโค้ท|jacket
+glasses|👓|แว่นตา
+scarf|🧣|ผ้าพันคอ
+gloves|🧤|ถุงมือ|glove
+ring|💍|แหวน
+watch|⌚|นาฬิกาข้อมือ
+boots|👢|รองเท้าบูท|boot
+shorts|🩳|กางเกงขาสั้น
+swimsuit|🩱|ชุดว่ายน้ำ
+crown|👑|มงกุฎ
+backpack|🎒|กระเป๋าเป้|schoolbag
+lipstick|💄|ลิปสติก
+tie|👔|เนกไท|necktie`},
+{id:'transport',name:'Transport',th:'การเดินทาง',list:`car|🚗|รถยนต์
+bus|🚌|รถเมล์
+bicycle|🚲|จักรยาน|bike
+motorcycle|🏍️|มอเตอร์ไซค์|motorbike
+train|🚆|รถไฟ
+airplane|✈️|เครื่องบิน|plane,aeroplane
+boat|⛵|เรือ
+ship|🚢|เรือเดินสมุทร
+taxi|🚕|แท็กซี่|cab
+truck|🚚|รถบรรทุก|lorry
+helicopter|🚁|เฮลิคอปเตอร์
+rocket|🚀|จรวด
+ambulance|🚑|รถพยาบาล
+fire engine|🚒|รถดับเพลิง|fire truck,firetruck
+police car|🚓|รถตำรวจ
+tractor|🚜|รถแทรกเตอร์
+road|🛣️|ถนน|highway
+bridge|🌉|สะพาน
+map|🗺️|แผนที่
+ticket|🎫|ตั๋ว
+traffic light|🚦|ไฟจราจร|traffic lights`},
+{id:'nature',name:'Nature',th:'ธรรมชาติและอากาศ',list:`sun|☀️|ดวงอาทิตย์
+moon|🌙|ดวงจันทร์
+star|⭐|ดาว
+cloud|☁️|เมฆ
+rain|🌧️|ฝน
+snow|❄️|หิมะ
+wind|🌬️|ลม
+rainbow|🌈|รุ้ง
+tree|🌳|ต้นไม้
+flower|🌸|ดอกไม้
+leaf|🍃|ใบไม้|leaves
+mountain|⛰️|ภูเขา
+sea|🌊|ทะเล|ocean,wave
+beach|🏖️|ชายหาด
+island|🏝️|เกาะ
+fire|🔥|ไฟ
+rock|🪨|หิน|stone
+cactus|🌵|กระบองเพชร
+mushroom|🍄|เห็ด
+earth|🌍|โลก|world
+volcano|🌋|ภูเขาไฟ
+lightning|⚡|ฟ้าผ่า
+hot|🥵|ร้อน
+cold|🥶|หนาว`},
+{id:'actions',name:'Actions',th:'คำกริยา',list:`run|🏃|วิ่ง
+walk|🚶|เดิน
+swim|🏊|ว่ายน้ำ
+sleep|😴|นอนหลับ
+eat|😋|กิน
+drink|🥤|ดื่ม
+write|✍️|เขียน
+sing|🎤|ร้องเพลง
+dance|💃|เต้น
+cry|😢|ร้องไห้
+laugh|😂|หัวเราะ
+smile|😊|ยิ้ม
+think|🤔|คิด
+cook|🧑‍🍳|ทำอาหาร
+climb|🧗|ปีน
+ride|🚴|ขี่
+listen|🎧|ฟัง
+look|👀|มอง|see,watch
+talk|🗣️|พูด|speak
+call|📞|โทรหา|phone
+clap|👏|ปรบมือ
+wave|👋|โบกมือ
+hug|🤗|กอด
+paint|🎨|ระบายสี|draw`}];
+const W={},ORDER=[];
+CATS.forEach(c=>{c.words=c.list.trim().split('\n').map(l=>{const[w,e,t,a]=l.split('|');const o={id:c.id+':'+w,w,e,t,alts:a?a.split(','):[],cat:c.id};W[o.id]=o;ORDER.push(o.id);return o.id})});
+const STRESS={apple:'*ap.ple',banana:'ba.*na.na',orange:'*or.ange',watermelon:'*wa.ter.mel.on',strawberry:'*straw.ber.ry',mango:'*man.go',pineapple:'*pine.ap.ple',lemon:'*lem.on',carrot:'*car.rot',tomato:'to.*ma.to',potato:'po.*ta.to',noodles:'*noo.dles',water:'*wa.ter',coffee:'*cof.fee','ice cream':'*ice. cream',cookie:'*cook.ie',chocolate:'*choc.o.late',candy:'*can.dy',pizza:'*piz.za',hamburger:'*ham.bur.ger',chicken:'*chick.en',honey:'*hon.ey',sandwich:'*sand.wich',
+rabbit:'*rab.bit',elephant:'*el.e.phant',tiger:'*ti.ger',lion:'*li.on',monkey:'*mon.key',turtle:'*tur.tle',butterfly:'*but.ter.fly',spider:'*spi.der',giraffe:'gi.*raffe',zebra:'*ze.bra',crocodile:'*croc.o.dile',dolphin:'*dol.phin',penguin:'*pen.guin',camel:'*cam.el',kangaroo:'kan.ga.*roo',
+window:'*win.dow',sofa:'*so.fa',toilet:'*toi.let',bathtub:'*bath.tub',shower:'*show.er',television:'*tel.e.vi.sion',computer:'com.*pu.ter',pencil:'*pen.cil',scissors:'*scis.sors',toothbrush:'*tooth.brush',mirror:'*mir.ror',umbrella:'um.*brel.la',candle:'*can.dle',picture:'*pic.ture',
+finger:'*fin.ger',baby:'*ba.by',woman:'*wom.an',family:'*fam.i.ly',glasses:'*glass.es',swimsuit:'*swim.suit',backpack:'*back.pack',lipstick:'*lip.stick',
+bicycle:'*bi.cy.cle',motorcycle:'*mo.tor.cy.cle',airplane:'*air.plane',taxi:'*tax.i',helicopter:'*hel.i.cop.ter',rocket:'*rock.et',ambulance:'*am.bu.lance','fire engine':'*fire. en.gine','police car':'po.*lice. car',tractor:'*trac.tor',ticket:'*tick.et','traffic light':'*traf.fic. light',
+rainbow:'*rain.bow',flower:'*flow.er',mountain:'*moun.tain',island:'*is.land',cactus:'*cac.tus',mushroom:'*mush.room',volcano:'vol.*ca.no',lightning:'*light.ning',listen:'*lis.ten'};
+const sw=o=>'<span class="sw" aria-label="'+esc(o.w)+'">'+(STRESS[o.w]||'*'+o.w).split('.').map(p=>{const st=p.startsWith('*'),t=p.replace('*',''),g=t.startsWith(' ');return`<span class="sy${st?' st':''}${g?' gap':''}" aria-hidden="true"><i></i>${esc(t.trim())}</span>`}).join('')+'</span>';
+const INT=[0,1,3,7,14,30],KEY='lwa-v1',TEACH='guy';
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dstr(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=()=>({v:1,words:{},active:'food',unlocked:['food'],streak:{n:0,last:''},day:{d:'',c:0,r:0,n:0},cap:30,dgoal:20,hi:0,tc:0,tw:0,sessions:0,goal:50});
+let st=fresh(),mem=null;
+try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}};
+const ws=id=>st.words[id];
+const box=id=>ws(id)?ws(id).b:0;
+const mastered=()=>Object.keys(st.words).filter(id=>W[id]&&st.words[id].b>=3).length;
+const dayo=()=>{if(!st.day||st.day.d!==today())st.day={d:today(),c:0,r:0,n:0};if(!st.cap)st.cap=30;return st.day};
+const streakNow=()=>{const s=st.streak;return(s.last===today()||s.last===addDays(-1))?s.n:0};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+let voice=null;
+const pickVoice=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]US/i.test(x.lang)&&/Samantha|Google|Natural/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}};
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const say=w=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-US';if(voice)u.voice=voice;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+const norm=s=>s.toLowerCase().replace(/[’'.!?]/g,'').trim().replace(/\s+/g,' ');
+const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+const check=(id,input)=>{const v=norm(input),o=W[id],all=[o.w,...o.alts];if(all.some(x=>norm(x)===v))return'ok';if(v.length>=3&&o.w.length>=4&&lev(v,norm(o.w))<=1)return'almost';return'no'};
+function grade(id,r){const s=st.words[id]||(st.words[id]={b:0,c:0,w:0});
+  if(r==='good'){s.b=Math.min(5,s.b+1);s.c++;st.tc++;dayo().c++}
+  else if(r==='ok'){s.b=Math.max(1,s.b);s.c++;st.tc++;dayo().c++}
+  else{s.b=1;s.w++;st.tw++}
+  s.due=addDays(INT[s.b]);save()}
+function checkUnlock(){CATS.forEach((c,i)=>{const nx=CATS[i+1];if(!nx||st.unlocked.includes(nx.id)||!st.unlocked.includes(c.id))return;const seen=c.words.filter(id=>ws(id)).length;if(seen===c.words.length){st.unlocked.push(nx.id)}});save()}
+
+const app=document.getElementById('app'),chips=document.getElementById('chips');
+let S=null,T=null,view='home';
+function head(){chips.innerHTML=`<span class="chip">🔥 <b>${streakNow()}</b> วัน</span><span class="chip">⭐ <b>${mastered()}</b>/${ORDER.length}</span>`}
+function go(v){view=v;if(T&&v!=='chal'){clearInterval(T);T=null}head();R[v]();window.scrollTo(0,0)}
+
+function dueList(){const t=today();return ORDER.filter(id=>ws(id)&&ws(id).due<=t).sort((a,b)=>ws(a).due<ws(b).due?-1:1)}
+function newList(n){const order=[st.active,...st.unlocked.filter(x=>x!==st.active)];const out=[];for(const c of order){for(const id of CATS.find(x=>x.id===c).words){if(out.length>=n)return out;if(!ws(id))out.push(id)}}return out}
+
+const R={};
+const AC=()=>CATS.find(c=>c.id===st.active)||CATS[0];
+R.home=()=>{const due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
+  app.innerHTML=`<section class="hero"><div class="card today"><div><h2>${playedToday?'วันนี้เล่นแล้ว เก่งมาก!':'ภารกิจวันนี้'}</h2>
+  <p class="mute tfont">คำใหม่ ${nw.length} คำ · ทบทวน ${Math.min(due.length,12)} คำ · ประมาณ 5 นาที</p>
+  <div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100,dy.c/st.dgoal*100)}%;background:var(--ok)"></i></div>
+  <p class="tfont" style="margin:0;font-weight:500">วันนี้ตอบถูก <b>${dy.c}</b>/${st.dgoal} ${dy.c>=st.dgoal?'✅ ครบเป้าแล้ว!':''} · เล่นไป ${dy.r} รอบ</p></div>
+  <div class="big-n" aria-label="streak">🔥${streakNow()}</div></div>
+  <button class="pri" data-act="start" style="font-size:22px;min-height:64px">${playedToday?'เล่นอีกรอบ':'เริ่มเล่น'}</button></section>
+  <h2>สมุดสะสม</h2><p class="mute tfont">แตะหมวดเพื่อเลือกว่าจะเรียนคำใหม่จากหมวดไหน</p>
+  <div class="pages">${CATS.map(c=>{const lock=!st.unlocked.includes(c.id),m=c.words.filter(id=>box(id)>=3).length,seen=c.words.filter(id=>ws(id)).length;
+    return`<button class="page ${st.active===c.id?'on':''} ${lock?'lock':''}" data-act="cat" data-c="${c.id}" ${lock?'disabled':''}>
+    <span class="em">${c.words.slice(0,5).map(id=>W[id].e).join('')}</span><h3>${c.name} <span class="th" style="font-size:16px">${c.th}</span></h3>
+    <div class="bar"><i style="width:${m/c.words.length*100}%"></i></div><span class="mute tfont">${lock?'ล็อกอยู่ — เรียนหมวดก่อนหน้าให้ครบก่อน':`จำได้ ${m}/${c.words.length} · เคยเห็น ${seen}`}</span></button>`}).join('')}</div>
+  <h2 style="margin-top:22px">สติกเกอร์หมวด ${AC().name}</h2>
+  <div class="legend tfont"><span>⬜ ยังไม่เจอ</span><span>🟦 เรียนแล้ว</span><span>⭐ จำได้แล้ว</span></div>
+  <div class="stk">${AC().words.map(id=>{const b=box(id),o=W[id];if(!ws(id))return`<div class="sk card no" aria-label="ยังไม่เจอ"><span class="e">${o.e}</span><span>?</span></div>`;
+    return`<button class="sk ${b>=3?'gold':''}" data-act="say" data-w="${esc(o.w)}"><span class="e">${o.e}</span><span>${b>=3?'⭐ ':''}${esc(o.w)}</span></button>`}).join('')}</div>
+  <div class="tabs"><button data-act="prac">💪 ฝึกเพิ่ม</button><button data-act="chal">⏱ Challenge</button><button data-act="sum">📊 สรุปผล</button><button data-act="set">⚙️ ตั้งค่า</button></div>`};
+
+function newCount(due){return due.length>=12?0:Math.max(0,Math.min(6,(st.cap||30)-dayo().n))}
+function startSession(){const all=dueList(),due=all.slice(0,12);const nw=newList(newCount(all));
+  if(!due.length&&!nw.length){const capped=dayo().n>=(st.cap||30);app.innerHTML=`<div class="card stage"><h2>${capped?'วันนี้เรียนคำใหม่ครบ '+st.cap+' คำแล้ว!':'ทบทวนครบหมดแล้ว!'}</h2><p class="tfont">${capped?'เก่งมาก พักให้สมองจำก่อน พรุ่งนี้มีคำใหม่อีก':'ยังไม่มีคำใหม่ให้เรียน'} ถ้ายังมีแรง ไปฝึกเพิ่มหรือเล่น Challenge ได้</p><div class="row c"><button data-act="home">กลับหน้าแรก</button><button data-act="prac">💪 ฝึกเพิ่ม</button><button class="pri" data-act="chal">Challenge</button></div></div>`;return}
+  dayo().n+=nw.length;save();
+  const ch=shuf([...nw,...due.filter(id=>box(id)<=1)]);
+  S={nw,learn:0,choose:ch,ci:0,type:shuf([...nw,...due]),ti:0,res:{},redo:[],hint:0,tries:0,lock:false};
+  view=nw.length?'learn':(ch.length?'choose':'type');R[view]()}
+function startPractice(){const seen=ORDER.filter(id=>ws(id));
+  if(!seen.length){app.innerHTML=`<div class="card stage"><h2>💪 ฝึกเพิ่ม</h2><p class="tfont">ยังไม่มีคำที่เรียนแล้ว เล่นรอบปกติก่อนนะ</p><button data-act="home">กลับหน้าแรก</button></div>`;return}
+  const pick=shuf(seen.slice().sort((a,b)=>box(a)-box(b)||ws(b).w-ws(a).w).slice(0,20)).slice(0,10);
+  S={nw:[],learn:0,choose:[],ci:0,type:pick,ti:0,res:{},redo:[],hint:0,tries:0,lock:false,practice:true};view='type';R.type()}
+function topbar(label,i,n){return`<div class="top"><span class="step tfont">${label}</span><div class="bar"><i style="width:${n?i/n*100:0}%"></i></div><button data-act="home" aria-label="ออก" style="min-height:40px;padding:4px 12px">✕</button></div>`}
+
+R.learn=()=>{const id=S.nw[S.learn],o=W[id];
+  app.innerHTML=`${topbar('1 · คำใหม่',S.learn,S.nw.length)}<div class="card stage"><div class="pic">${o.e}</div><div class="word">${sw(o)}</div><div class="th">${o.t}</div>
+  <button class="spk" data-act="say" data-w="${esc(o.w)}">${SPK} ฟังเสียง</button>
+  <p class="mute tfont">พูดตามดัง ๆ 1 รอบ แล้วกดต่อไป</p><div class="row c"><button class="pri" data-act="lnext" style="min-width:200px">ต่อไป</button></div></div>`;say(o.w)};
+
+R.choose=()=>{const id=S.choose[S.ci],o=W[id];const pool=CATS.find(c=>c.id===o.cat).words.filter(x=>x!==id);
+  const opts=shuf([id,...shuf(pool).slice(0,3)]);S.lock=false;
+  app.innerHTML=`${topbar('2 · เลือกรูป',S.ci,S.choose.length)}<div class="card stage"><div class="word">${sw(o)}</div>
+  <button class="spk" data-act="say" data-w="${esc(o.w)}">${SPK} ฟังเสียง</button>
+  <div class="opts">${opts.map(x=>`<button data-act="pick" data-id="${x}" aria-label="ตัวเลือก">${W[x].e}</button>`).join('')}</div><div id="fb" class="fb" hidden></div></div>`};
+
+R.type=()=>{const redo=S.ti>=S.type.length;const id=redo?S.redo[S.ti-S.type.length]:S.type[S.ti],o=W[id];S.hint=0;S.tries=0;S.lock=false;
+  const total=S.type.length+S.redo.length;
+  app.innerHTML=`${topbar(S.practice?'💪 ฝึกเพิ่ม':redo?'3 · พิมพ์ตามอีกรอบ':'3 · พิมพ์คำ',S.ti,total)}<div class="card stage"><div class="pic">${o.e}</div>
+  ${redo?`<p class="tfont">คำนี้เมื่อกี้พลาด ลองพิมพ์อีกครั้ง (${o.t})</p>`:''}
+  <div class="slots" id="slots"></div>
+  <input id="ans" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำภาษาอังกฤษ" placeholder="type here">
+  <div class="row c" style="margin-top:8px"><button data-act="hint" id="hintb">💡 ขอตัวอักษร</button><button class="pri" data-act="submit" id="subb">ส่งคำตอบ</button></div>
+  <div id="fb" class="fb" hidden></div></div>`;slots(o.w,0);const a=document.getElementById('ans');a.focus();a.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('submit')}})};
+function slots(w,k){document.getElementById('slots').innerHTML=[...w].map((ch,i)=>ch===' '?'<span class="gap"></span>':`<span>${i<k?esc(ch):''}</span>`).join('')}
+function curType(){return S.ti>=S.type.length?S.redo[S.ti-S.type.length]:S.type[S.ti]}
+function fb(cls,html,next){const f=document.getElementById('fb');f.hidden=false;f.className='fb '+cls;f.innerHTML=html+(next?`<div class="row end" style="margin-top:8px"><button class="pri" data-act="${next}" id="nextb">ต่อไป</button></div>`:'');const nb=document.getElementById('nextb');if(nb)nb.focus()}
+
+R.done=()=>{const r=Object.values(S.res),good=r.filter(x=>x!=='fail').length;
+  const t=today(),s=st.streak;if(s.last!==t){s.n=s.last===addDays(-1)?s.n+1:1;s.last=t}st.sessions++;dayo().r++;checkUnlock();save();head();
+  app.innerHTML=`<div class="card stage"><h2>จบรอบแล้ว! 🎉</h2><div class="score">${good}/${r.length}</div><p class="tfont">ตอบถูกจากความจำ</p>
+  <div class="stats" style="width:100%"><div class="stat"><div class="n">🔥${st.streak.n}</div><div class="l">วันติดกัน</div></div><div class="stat"><div class="n">⭐${mastered()}</div><div class="l">คำที่จำได้แล้ว</div></div><div class="stat"><div class="n">${S.nw.length}</div><div class="l">คำใหม่วันนี้</div></div></div>
+  <div class="row c"><button data-act="home">หน้าแรก</button><button class="pri" data-act="sum">ดูสรุปผล</button></div></div>`};
+
+let C=null;
+R.chal=()=>{const pool=ORDER.filter(id=>box(id)>=2);
+  if(pool.length<4){app.innerHTML=`<div class="card stage"><h2>⏱ Challenge</h2><p class="tfont">ต้องมีคำที่จำได้แล้วอย่างน้อย 4 คำก่อน (ตอนนี้ ${pool.length} คำ) เล่นรอบปกติไปก่อนนะ</p><button data-act="home">กลับหน้าแรก</button></div>`;return}
+  app.innerHTML=`<div class="card stage"><h2>⏱ Challenge 60 วินาที</h2><p class="tfont">เห็นรูปแล้วพิมพ์คำให้ได้มากที่สุด ใช้เฉพาะคำที่จำได้แล้ว ${pool.length} คำ</p><p>สถิติสูงสุด: <b>${st.hi}</b></p><div class="row c"><button data-act="home">กลับ</button><button class="pri" data-act="cgo">เริ่ม!</button></div></div>`};
+function chalRun(){const pool=ORDER.filter(id=>box(id)>=2);C={pool,q:shuf(pool),i:0,score:0,end:Date.now()+60000};
+  app.innerHTML=`<div class="card stage"><div class="row" style="width:100%"><div class="bar timer grow" id="tb"><i style="width:100%"></i></div><span class="score" id="sc" style="font-size:32px">0</span></div>
+  <div class="pic" id="cp"></div><input id="ans" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="พิมพ์คำ" placeholder="type here">
+  <div class="row c" style="margin-top:8px"><button data-act="cskip">ข้าม</button></div><p id="cfb" class="tfont mute"> </p></div>`;
+  const a=document.getElementById('ans');a.focus();a.addEventListener('input',()=>{if(check(C.q[C.i%C.q.length],a.value)==='ok'){C.score++;dayo().c++;save();document.getElementById('sc').textContent=C.score;document.getElementById('cfb').textContent='✓ '+W[C.q[C.i%C.q.length]].w;cNext()}});
+  cShow();T=setInterval(()=>{const left=C.end-Date.now();document.querySelector('#tb i').style.width=Math.max(0,left/600)+'%';if(left<=0){clearInterval(T);T=null;cEnd()}},200)}
+function cShow(){document.getElementById('cp').textContent=W[C.q[C.i%C.q.length]].e;const a=document.getElementById('ans');a.value='';a.focus()}
+function cNext(){C.i++;if(C.i%C.q.length===0)C.q=shuf(C.pool);cShow()}
+function cEnd(){const nb=C.score>st.hi;if(nb){st.hi=C.score;save()}
+  app.innerHTML=`<div class="card stage"><h2>หมดเวลา!</h2><div class="score">${C.score}</div><p class="tfont">${nb?'🏆 สถิติใหม่!':'สถิติสูงสุด '+st.hi}</p><div class="row c"><button data-act="home">หน้าแรก</button><button class="pri" data-act="cgo">เล่นอีก</button></div></div>`}
+
+R.sum=()=>{const tot=st.tc+st.tw,acc=tot?Math.round(st.tc/tot*100):0;
+  const miss=ORDER.filter(id=>ws(id)&&ws(id).w>0).sort((a,b)=>ws(b).w-ws(a).w).slice(0,8);
+  const d=new Date();
+  app.innerHTML=`<div class="card"><h2>สรุปผลของ Little</h2><p class="mute tfont">${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} · แคปหน้าจอนี้ส่งให้ครู</p>
+  <div class="stats"><div class="stat"><div class="n">⭐${mastered()}</div><div class="l">จำได้แล้ว (จาก ${ORDER.length})</div></div>
+  <div class="stat"><div class="n">${Object.keys(st.words).length}</div><div class="l">คำที่เคยเรียน</div></div>
+  <div class="stat"><div class="n">🔥${streakNow()}</div><div class="l">วันติดกัน · เล่น ${st.sessions} รอบ</div></div>
+  <div class="stat"><div class="n">${acc}%</div><div class="l">ตอบถูก (${st.tc}/${tot})</div></div>
+  <div class="stat"><div class="n">${dueList().length}</div><div class="l">คำที่ถึงรอบทบทวน</div></div>
+  <div class="stat"><div class="n">⏱${st.hi}</div><div class="l">Challenge สูงสุด</div></div></div>
+  <h3 style="margin:8px 0 4px">ความคืบหน้าแต่ละหมวด</h3>${CATS.map(c=>{const m=c.words.filter(id=>box(id)>=3).length;return`<div class="catrow"><span>${c.name}</span><div class="bar"><i style="width:${m/c.words.length*100}%"></i></div><span>${m}/${c.words.length}</span></div>`}).join('')}
+  <h3 style="margin:14px 0 4px">คำที่พลาดบ่อย</h3>${miss.length?`<ul class="list">${miss.map(id=>`<li><span class="e">${W[id].e}</span><span><b>${esc(W[id].w)}</b> <span class="tfont mute">${W[id].t}</span></span><span class="mute">พลาด ${ws(id).w}</span></li>`).join('')}</ul>`:'<p class="mute tfont">ยังไม่มี</p>'}
+  <div class="row c" style="margin-top:16px"><button data-act="home">กลับหน้าแรก</button></div></div>`};
+
+R.set=()=>{app.innerHTML=`<div class="card"><h2>ตั้งค่า</h2>
+  <div class="set"><b class="tfont">โค้ดสำรองความคืบหน้า</b><p class="note tfont">ใช้ย้ายไปเล่นอีกเครื่อง หรือส่งให้ครูดู: คัดลอกโค้ดจากเครื่องนี้ แล้วไปวางในช่องด้านล่างของอีกเครื่อง</p>
+  <textarea id="exp" readonly></textarea><div class="row"><button data-act="copy">คัดลอกโค้ด</button><span id="cpm" class="note"></span></div>
+  <textarea id="imp" placeholder="วางโค้ดสำรองตรงนี้"></textarea><div class="row"><button data-act="imp">นำเข้าโค้ด</button><span id="imm" class="note tfont"></span></div></div>
+  <div class="set"><b class="tfont">สำหรับครู</b><div class="row"><input id="tc" class="grow" placeholder="รหัสครู" autocomplete="off" aria-label="รหัสครู"><button data-act="teach">ปลดล็อกทุกหมวด</button></div><span id="tm" class="note tfont"></span></div>
+  <div class="set"><b class="tfont">เริ่มใหม่ทั้งหมด</b><div class="row"><button data-act="reset" id="rb">ลบความคืบหน้า</button></div></div>
+  <div class="row c" style="margin-top:16px"><button data-act="home">กลับหน้าแรก</button></div></div>`;
+  try{document.getElementById('exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(st))))}catch(e){}};
+
+let resetArm=false;
+function act(a,el){
+  if(a==='home')return go('home');
+  if(a==='start')return startSession();
+  if(a==='prac')return startPractice();
+  if(a==='say')return say(el.dataset.w);
+  if(a==='cat'){st.active=el.dataset.c;save();return go('home')}
+  if(a==='chal'||a==='sum'||a==='set')return go(a);
+  if(a==='lnext'){S.learn++;if(S.learn<S.nw.length)return R.learn();view=S.choose.length?'choose':'type';return R[view]()}
+  if(a==='pick'){if(S.lock)return;S.lock=true;const id=S.choose[S.ci],ok=el.dataset.id===id;
+    document.querySelectorAll('.opts button').forEach(b=>{if(b.dataset.id===id)b.classList.add('good');else if(b===el)b.classList.add('bad')});
+    say(W[id].w);if(ok)return setTimeout(()=>act('cnext'),700);
+    if(!S.choose.slice(S.ci+1).includes(id))S.choose.push(id);
+    return fb('b',`ยังไม่ใช่ — คำนี้คือ ${W[id].e} <span class="tfont">${W[id].t}</span>`,'cnext')}
+  if(a==='cnext'){S.ci++;if(S.ci<S.choose.length)return R.choose();view='type';return R.type()}
+  if(a==='hint'){if(S.lock)return;const o=W[curType()];if(S.hint<o.w.length){S.hint++;slots(o.w,S.hint)}document.getElementById('ans').focus();return}
+  if(a==='submit'){if(S.lock)return;const id=curType(),o=W[id],inp=document.getElementById('ans'),v=inp.value;if(!v.trim())return inp.focus();
+    const redo=S.ti>=S.type.length,r=check(id,v);S.tries++;
+    if(r==='almost'&&S.tries<3){S.hint=Math.max(S.hint,1);inp.select();return fb('m','เกือบแล้ว! สะกดผิดนิดเดียว ลองอีกที')}
+    S.lock=true;inp.readOnly=true;document.getElementById('hintb').disabled=true;document.getElementById('subb').disabled=true;say(o.w);
+    if(r==='ok'){if(!redo&&!S.res[id]){const g=(S.tries===1&&S.hint===0)?'good':'ok';S.res[id]=g;if(S.practice){dayo().c++;save()}else grade(id,g)}
+      return fb('g',`ถูกต้อง! <span class="tfont">${o.t}</span><div class="word" style="font-size:36px">${sw(o)}</div>`,'tnext')}
+    if(!redo){S.res[id]='fail';if(!S.practice)grade(id,'fail');S.redo.push(id)}
+    return fb('b',`คำตอบคือ <span class="tfont">(${o.t})</span><div class="word" style="font-size:36px">${sw(o)}</div><span class="tfont" style="font-weight:400">${redo?'จำตัวสะกดไว้ เดี๋ยวพรุ่งนี้มาเจออีก':'เดี๋ยวท้ายรอบจะให้พิมพ์ตามอีกครั้ง'}</span>`,'tnext')}
+  if(a==='tnext'){S.ti++;if(S.ti<S.type.length+S.redo.length)return R.type();return go('done')}
+  if(a==='cgo'){view='chal';return chalRun()}
+  if(a==='cskip'){document.getElementById('cfb').textContent='ข้าม: '+W[C.q[C.i%C.q.length]].w;return cNext()}
+  if(a==='copy'){const t=document.getElementById('exp');try{navigator.clipboard.writeText(t.value).then(()=>{document.getElementById('cpm').textContent='คัดลอกแล้ว'},()=>{t.select()})}catch(e){t.select()}return}
+  if(a==='imp'){const m=document.getElementById('imm');try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim()))));if(!o||typeof o.words!=='object')throw 0;
+    const n=fresh();n.words={};Object.keys(o.words).forEach(k=>{const w=o.words[k];if(W[k]&&w&&typeof w.b==='number')n.words[k]={b:Math.max(0,Math.min(5,w.b|0)),c:w.c|0,w:w.w|0,due:/^\d{4}-\d\d-\d\d$/.test(w.due)?w.due:today()}});
+    n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
+    n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
+    if(o.streak&&/^\d{4}-\d\d-\d\d$/.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
+    st=n;save();head();m.textContent='นำเข้าสำเร็จ!'}catch(e){m.textContent='โค้ดไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง'}return}
+  if(a==='teach'){const ok=document.getElementById('tc').value.trim().toLowerCase()===TEACH;if(ok){st.unlocked=CATS.map(c=>c.id);save()}document.getElementById('tm').textContent=ok?'ปลดล็อกทุกหมวดแล้ว':'รหัสไม่ถูกต้อง';return}
+  if(a==='reset'){if(!resetArm){resetArm=true;el.textContent='กดอีกครั้งเพื่อยืนยันการลบ';el.classList.add('pri');return}st=fresh();save();resetArm=false;return go('home')}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b)});
+go('home');
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+}
+</script>
+</body>
+</html>
