@@ -352,10 +352,36 @@ const today=()=>dstr(new Date());
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({v:1,words:{},active:'food',unlocked:['food'],streak:{n:0,last:''},day:{d:'',c:0,r:0,n:0},cap:30,dgoal:20,hi:0,tc:0,tw:0,sessions:0,goal:50});
+const fresh=()=>({v:1,sync:'',words:{},active:'food',unlocked:['food'],streak:{n:0,last:''},day:{d:'',c:0,r:0,n:0},cap:30,dgoal:20,hi:0,tc:0,tw:0,sessions:0,goal:50});
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}};
+const save=(nosync)=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
+const SB_URL='__SB_URL__',SB_KEY='__SB_KEY__';
+const DRE=/^\d{4}-\d\d-\d\d$/;
+function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='object'&&o.words)||{};
+  Object.keys(ow).forEach(k=>{const w=ow[k];if(W[k]&&w&&typeof w.b==='number')n.words[k]={b:Math.max(0,Math.min(5,w.b|0)),c:w.c|0,w:w.w|0,due:DRE.test(w.due)?w.due:today()}});
+  n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
+  n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
+  if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
+  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,n:o.day.n|0};return n}
+function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
+  new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
+    const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
+  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.sessions=mx('sessions');
+  const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
+  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:Math.max(da.n,db.n)}:(da.d>db.d?da:db);return m}
+let syncT=null,syncing=false,syncMsg='';
+const canSync=()=>SB_URL.startsWith('https://')&&SB_KEY.length>20&&st.sync;
+async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t&&t!=='null'?JSON.parse(t):null}
+function queueSync(){if(!canSync())return;clearTimeout(syncT);syncT=setTimeout(doSync,2500)}
+async function doSync(){if(!canSync()||syncing)return;syncing=true;
+  try{const remote=await rpc('wa_get',{p_code:st.sync});const code=st.sync;
+    if(remote){st=merge(clean(st),clean(remote));st.sync=code;save(true)}
+    await rpc('wa_put',{p_code:code,p_data:st});const d=new Date();syncMsg='ซิงค์ล่าสุด '+pad(d.getHours())+':'+pad(d.getMinutes());
+    if(view==='home'||view==='sum')R[view]();head()}
+  catch(e){syncMsg='ซิงค์ไม่สำเร็จ (ไม่มีเน็ต?) จะลองใหม่อัตโนมัติ'}
+  finally{syncing=false;const el=document.getElementById('sym');if(el)el.textContent=syncMsg}}
+const newCode=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789',r=new Uint8Array(10);crypto.getRandomValues(r);return'little-'+[...r].map(x=>a[x%a.length]).join('')};
 const ws=id=>st.words[id];
 const box=id=>ws(id)?ws(id).b:0;
 const mastered=()=>Object.keys(st.words).filter(id=>W[id]&&st.words[id].b>=3).length;
@@ -476,6 +502,12 @@ R.sum=()=>{const tot=st.tc+st.tw,acc=tot?Math.round(st.tc/tot*100):0;
   <div class="row c" style="margin-top:16px"><button data-act="home">กลับหน้าแรก</button></div></div>`};
 
 R.set=()=>{app.innerHTML=`<div class="card"><h2>ตั้งค่า</h2>
+  <div class="set"><b class="tfont">ซิงค์ข้ามเครื่อง</b>${st.sync?`<p class="note tfont">ใช้รหัสนี้ในทุกเครื่องที่เล่น ความคืบหน้าจะรวมกันอัตโนมัติ</p>
+  <div class="row"><code style="font-size:20px;font-weight:700" id="scode">${esc(st.sync)}</code><button data-act="scopy">คัดลอก</button></div>
+  <div class="row"><button class="pri" data-act="snow">ซิงค์ตอนนี้</button><button data-act="soff">เลิกซิงค์เครื่องนี้</button></div>`
+  :`<p class="note tfont">เครื่องแรก: กดสร้างรหัส · เครื่องอื่น: พิมพ์รหัสเดิมแล้วกดเชื่อม</p>
+  <div class="row"><input id="sin" class="grow" placeholder="little-xxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="รหัสซิงค์"><button data-act="sjoin">เชื่อม</button></div>
+  <div class="row"><button data-act="snew">สร้างรหัสใหม่</button></div>`}<span id="sym" class="note tfont">${SB_URL.startsWith('https://')?esc(syncMsg):'ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์'}</span></div>
   <div class="set"><b class="tfont">โค้ดสำรองความคืบหน้า</b><p class="note tfont">ใช้ย้ายไปเล่นอีกเครื่อง หรือส่งให้ครูดู: คัดลอกโค้ดจากเครื่องนี้ แล้วไปวางในช่องด้านล่างของอีกเครื่อง</p>
   <textarea id="exp" readonly></textarea><div class="row"><button data-act="copy">คัดลอกโค้ด</button><span id="cpm" class="note"></span></div>
   <textarea id="imp" placeholder="วางโค้ดสำรองตรงนี้"></textarea><div class="row"><button data-act="imp">นำเข้าโค้ด</button><span id="imm" class="note tfont"></span></div></div>
@@ -487,6 +519,11 @@ R.set=()=>{app.innerHTML=`<div class="card"><h2>ตั้งค่า</h2>
 let resetArm=false;
 function act(a,el){
   if(a==='home')return go('home');
+  if(a==='snew'){st.sync=newCode();save(true);R.set();return doSync()}
+  if(a==='sjoin'){const v=document.getElementById('sin').value.trim().toLowerCase();if(!/^little-[a-z0-9]{6,40}$/.test(v)){document.getElementById('sym').textContent='รหัสไม่ถูกต้อง';return}st.sync=v;save(true);R.set();return doSync()}
+  if(a==='snow')return doSync();
+  if(a==='soff'){st.sync='';save(true);return R.set()}
+  if(a==='scopy'){try{navigator.clipboard.writeText(st.sync).then(()=>{document.getElementById('sym').textContent='คัดลอกแล้ว'},()=>{})}catch(e){}return}
   if(a==='start')return startSession();
   if(a==='prac')return startPractice();
   if(a==='say')return say(el.dataset.w);
@@ -513,16 +550,14 @@ function act(a,el){
   if(a==='cskip'){document.getElementById('cfb').textContent='ข้าม: '+W[C.q[C.i%C.q.length]].w;return cNext()}
   if(a==='copy'){const t=document.getElementById('exp');try{navigator.clipboard.writeText(t.value).then(()=>{document.getElementById('cpm').textContent='คัดลอกแล้ว'},()=>{t.select()})}catch(e){t.select()}return}
   if(a==='imp'){const m=document.getElementById('imm');try{const o=JSON.parse(decodeURIComponent(escape(atob(document.getElementById('imp').value.trim()))));if(!o||typeof o.words!=='object')throw 0;
-    const n=fresh();n.words={};Object.keys(o.words).forEach(k=>{const w=o.words[k];if(W[k]&&w&&typeof w.b==='number')n.words[k]={b:Math.max(0,Math.min(5,w.b|0)),c:w.c|0,w:w.w|0,due:/^\d{4}-\d\d-\d\d$/.test(w.due)?w.due:today()}});
-    n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
-    n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
-    if(o.streak&&/^\d{4}-\d\d-\d\d$/.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
+    const n=clean(o);n.sync=st.sync||'';
     st=n;save();head();m.textContent='นำเข้าสำเร็จ!'}catch(e){m.textContent='โค้ดไม่ถูกต้อง ลองคัดลอกใหม่อีกครั้ง'}return}
   if(a==='teach'){const ok=document.getElementById('tc').value.trim().toLowerCase()===TEACH;if(ok){st.unlocked=CATS.map(c=>c.id);save()}document.getElementById('tm').textContent=ok?'ปลดล็อกทุกหมวดแล้ว':'รหัสไม่ถูกต้อง';return}
-  if(a==='reset'){if(!resetArm){resetArm=true;el.textContent='กดอีกครั้งเพื่อยืนยันการลบ';el.classList.add('pri');return}st=fresh();save();resetArm=false;return go('home')}
+  if(a==='reset'){if(!resetArm){resetArm=true;el.textContent='กดอีกครั้งเพื่อยืนยันการลบ';el.classList.add('pri');return}const sc=st.sync;st=fresh();st.sync=sc;save(true);resetArm=false;return go('home')}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b)});
 go('home');
+doSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')doSync()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 }
