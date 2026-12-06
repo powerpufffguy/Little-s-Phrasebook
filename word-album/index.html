@@ -355,7 +355,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fresh=()=>({v:1,sync:'',words:{},active:'food',unlocked:['food'],streak:{n:0,last:''},day:{d:'',c:0,r:0,n:0},cap:30,dgoal:20,hi:0,tc:0,tw:0,sessions:0,goal:50});
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
-const save=(nosync)=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
+const RO=location.hash==='#teacher';
+const save=(nosync)=>{if(RO)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
 const DRE=/^\d{4}-\d\d-\d\d$/;
 function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='object'&&o.words)||{};
@@ -374,7 +375,7 @@ let syncT=null,syncing=false,syncMsg='';
 const canSync=()=>SB_URL.startsWith('https://')&&SB_KEY.length>20&&st.sync;
 async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{}),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t&&t!=='null'?JSON.parse(t):null}
 function queueSync(){if(!canSync())return;clearTimeout(syncT);syncT=setTimeout(doSync,2500)}
-async function doSync(){if(!canSync()||syncing)return;syncing=true;
+async function doSync(){if(RO||!canSync()||syncing)return;syncing=true;
   try{const remote=await rpc('wa_get',{p_code:st.sync});const code=st.sync;
     if(remote){st=merge(clean(st),clean(remote));st.sync=code;save(true)}
     await rpc('wa_put',{p_code:code,p_data:st});const d=new Date();syncMsg='ซิงค์ล่าสุด '+pad(d.getHours())+':'+pad(d.getMinutes());
@@ -516,9 +517,33 @@ R.set=()=>{app.innerHTML=`<div class="card"><h2>ตั้งค่า</h2>
   <div class="row c" style="margin-top:16px"><button data-act="home">กลับหน้าแรก</button></div></div>`;
   try{document.getElementById('exp').value=btoa(unescape(encodeURIComponent(JSON.stringify(st))))}catch(e){}};
 
+
+let TC='';try{TC=localStorage.getItem('wa-teacher-code')||''}catch(e){}
+const LV=['ยังไม่เจอ','เพิ่งเรียน','กำลังจำ','จำได้แล้ว','จำได้แล้ว','จำแม่นแล้ว'];
+R.teach=(auto=true)=>{chips.innerHTML='<span class="chip">👀 โหมดครู · ดูอย่างเดียว</span>';
+  app.innerHTML=`<div class="card"><h2>ดูความคืบหน้าของนักเรียน</h2><p class="note tfont">ใส่รหัสซิงค์ของน้อง หน้านี้ดูได้อย่างเดียว ไม่บันทึกและไม่แก้ข้อมูลของน้อง</p>
+  <div class="row" style="margin-top:10px"><input id="tcode" class="grow" value="${esc(TC)}" placeholder="little-xxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="รหัสซิงค์" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)"><button class="pri" data-act="tload">ดูผล</button></div>
+  <p id="tmsg" class="note tfont"></p></div><div id="tout"></div>`;
+  if(TC&&auto)teachLoad()};
+async function teachLoad(){const v=document.getElementById('tcode').value.trim().toLowerCase(),m=document.getElementById('tmsg');
+  if(!/^little-[a-z0-9]{6,40}$/.test(v)){m.textContent='รหัสไม่ถูกต้อง';return}m.textContent='กำลังโหลด…';
+  try{const r=await rpc('wa_get',{p_code:v});if(!r){m.textContent='ไม่พบข้อมูลของรหัสนี้';return}
+    TC=v;try{localStorage.setItem('wa-teacher-code',v)}catch(e){}st=clean(r);
+    const d=new Date(),msg='โหลดล่าสุด '+pad(d.getHours())+':'+pad(d.getMinutes())+' · เล่นล่าสุด '+(st.day.d||st.streak.last||'-');
+    R.sum();const sumHTML=app.innerHTML;R.teach_shell(sumHTML,msg)}
+  catch(e){m.textContent='โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'}}
+R.teach_shell=(sumHTML,msg)=>{
+  const seen=ORDER.filter(id=>ws(id)).sort((a,b)=>ws(a).b-ws(b).b||ws(b).w-ws(a).w);
+  const dy=st.day.d===today()?st.day:{c:0,r:0,n:0};
+  R.teach(false);document.getElementById('tmsg').textContent=msg;
+  document.getElementById('tout').innerHTML=`<div class="stats"><div class="stat"><div class="n">${dy.c}</div><div class="l">ตอบถูกวันนี้</div></div><div class="stat"><div class="n">${dy.r}</div><div class="l">รอบวันนี้</div></div><div class="stat"><div class="n">${dy.n}</div><div class="l">คำใหม่วันนี้</div></div></div>`
+   +sumHTML.replace(/<div class="row c" style="margin-top:16px">[\s\S]*?<\/div><\/div>$/,'</div>')
+   +`<div class="card" style="margin-top:16px"><h2>ทุกคำที่เรียนแล้ว (${seen.length})</h2><p class="note tfont">เรียงจากคำที่ยังจำไม่ได้ขึ้นก่อน</p>
+   <ul class="list">${seen.map(id=>{const w=ws(id),o=W[id];return`<li><span class="e">${o.e}</span><span><b>${esc(o.w)}</b> <span class="tfont mute">${o.t}</span><br><span class="note tfont">${LV[w.b]} · ถูก ${w.c} ผิด ${w.w} · ทบทวน ${w.due}</span></span><span class="mute">${'●'.repeat(w.b)}${'○'.repeat(5-w.b)}</span></li>`}).join('')}</ul></div>`};
 let resetArm=false;
 function act(a,el){
-  if(a==='home')return go('home');
+  if(a==='home')return go(RO?'teach':'home');
+  if(a==='tload')return teachLoad();
   if(a==='snew'){st.sync=newCode();save(true);R.set();return doSync()}
   if(a==='sjoin'){const v=document.getElementById('sin').value.trim().toLowerCase();if(!/^little-[a-z0-9]{6,40}$/.test(v)){document.getElementById('sym').textContent='รหัสไม่ถูกต้อง';return}st.sync=v;save(true);R.set();return doSync()}
   if(a==='snow')return doSync();
@@ -556,7 +581,7 @@ function act(a,el){
   if(a==='reset'){if(!resetArm){resetArm=true;el.textContent='กดอีกครั้งเพื่อยืนยันการลบ';el.classList.add('pri');return}const sc=st.sync;st=fresh();st.sync=sc;save(true);resetArm=false;return go('home')}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b)});
-go('home');
+if(RO){st=fresh();go('teach')}else go('home');
 doSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')doSync()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
