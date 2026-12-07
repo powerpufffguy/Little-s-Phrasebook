@@ -401,7 +401,9 @@ function grade(id,r){const s=st.words[id]||(st.words[id]={b:0,c:0,w:0});
   else if(r==='ok'){s.b=Math.max(1,s.b);s.c++;st.tc++;dayo().c++}
   else{s.b=1;s.w++;st.tw++}
   s.due=addDays(INT[s.b]);save()}
-function checkUnlock(){CATS.forEach((c,i)=>{const nx=CATS[i+1];if(!nx||st.unlocked.includes(nx.id)||!st.unlocked.includes(c.id))return;const seen=c.words.filter(id=>ws(id)).length;if(seen===c.words.length){st.unlocked.push(nx.id)}});save()}
+const hasNew=c=>c.words.some(id=>!ws(id));
+function learning(){const open=CATS.filter(c=>st.unlocked.includes(c.id)&&hasNew(c));open.sort((a,b)=>(b.id===st.active)-(a.id===st.active));return open.slice(0,2)}
+function checkUnlock(){let open=CATS.filter(c=>st.unlocked.includes(c.id)&&hasNew(c)).length;for(const c of CATS){if(open>=2)break;if(!st.unlocked.includes(c.id)){st.unlocked.push(c.id);open++}}save()}
 
 const app=document.getElementById('app'),chips=document.getElementById('chips');
 let S=null,T=null,view='home';
@@ -409,22 +411,23 @@ function head(){chips.innerHTML=`<span class="chip">🔥 <b>${streakNow()}</b> �
 function go(v){view=v;if(T&&v!=='chal'){clearInterval(T);T=null}head();R[v]();window.scrollTo(0,0)}
 
 function dueList(){const t=today();return ORDER.filter(id=>ws(id)&&ws(id).due<=t).sort((a,b)=>ws(a).due<ws(b).due?-1:1)}
-function newList(n){const order=[st.active,...st.unlocked.filter(x=>x!==st.active)];const out=[];for(const c of order){for(const id of CATS.find(x=>x.id===c).words){if(out.length>=n)return out;if(!ws(id))out.push(id)}}return out}
+function newList(n){const L=learning().map(c=>c.words.filter(id=>!ws(id)));const out=[];
+  for(let k=0;out.length<n&&L.some(l=>l.length);k++){const l=L[k%L.length];if(l.length)out.push(l.shift())}return out}
 
 const R={};
 const AC=()=>CATS.find(c=>c.id===st.active)||CATS[0];
-R.home=()=>{const due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
+R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
   app.innerHTML=`<section class="hero"><div class="card today"><div><h2>${playedToday?'วันนี้เล่นแล้ว เก่งมาก!':'ภารกิจวันนี้'}</h2>
   <p class="mute tfont">คำใหม่ ${nw.length} คำ · ทบทวน ${Math.min(due.length,12)} คำ · ประมาณ 5 นาที</p>
   <div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100,dy.c/st.dgoal*100)}%;background:var(--ok)"></i></div>
   <p class="tfont" style="margin:0;font-weight:500">วันนี้ตอบถูก <b>${dy.c}</b>/${st.dgoal} ${dy.c>=st.dgoal?'✅ ครบเป้าแล้ว!':''} · เล่นไป ${dy.r} รอบ</p></div>
   <div class="big-n" aria-label="streak">🔥${streakNow()}</div></div>
   <button class="pri" data-act="start" style="font-size:22px;min-height:64px">${playedToday?'เล่นอีกรอบ':'เริ่มเล่น'}</button></section>
-  <h2>สมุดสะสม</h2><p class="mute tfont">แตะหมวดเพื่อเลือกว่าจะเรียนคำใหม่จากหมวดไหน</p>
+  <h2>สมุดสะสม</h2><p class="mute tfont">คำใหม่มาจาก 2 หมวดที่ 📖 เปิดอยู่ สลับกันไป · แตะหมวดเพื่อดูสติกเกอร์</p>
   <div class="pages">${CATS.map(c=>{const lock=!st.unlocked.includes(c.id),m=c.words.filter(id=>box(id)>=3).length,seen=c.words.filter(id=>ws(id)).length;
-    return`<button class="page ${st.active===c.id?'on':''} ${lock?'lock':''}" data-act="cat" data-c="${c.id}" ${lock?'disabled':''}>
+    const lr=LR.includes(c.id);return`<button class="page ${lr?'on':''} ${lock?'lock':''}" data-act="cat" data-c="${c.id}" ${lock?'disabled':''}>
     <span class="em">${c.words.slice(0,5).map(id=>W[id].e).join('')}</span><h3>${c.name} <span class="th" style="font-size:16px">${c.th}</span></h3>
-    <div class="bar"><i style="width:${m/c.words.length*100}%"></i></div><span class="mute tfont">${lock?'ล็อกอยู่ — เรียนหมวดก่อนหน้าให้ครบก่อน':`จำได้ ${m}/${c.words.length} · เคยเห็น ${seen}`}</span></button>`}).join('')}</div>
+    <div class="bar"><i style="width:${m/c.words.length*100}%"></i></div><span class="mute tfont">${lock?'ล็อกอยู่ — จะเปิดเมื่อเรียนหมวดก่อนหน้าครบ':`${lr?'📖 กำลังเรียน · ':''}จำได้ ${m}/${c.words.length} · เคยเห็น ${seen}`}</span></button>`}).join('')}</div>
   <h2 style="margin-top:22px">สติกเกอร์หมวด ${AC().name}</h2>
   <div class="legend tfont"><span>⬜ ยังไม่เจอ</span><span>🟦 เรียนแล้ว</span><span>⭐ จำได้แล้ว</span></div>
   <div class="stk">${AC().words.map(id=>{const b=box(id),o=W[id];if(!ws(id))return`<div class="sk card no" aria-label="ยังไม่เจอ"><span class="e">${o.e}</span><span>?</span></div>`;
@@ -581,7 +584,7 @@ function act(a,el){
   if(a==='reset'){if(!resetArm){resetArm=true;el.textContent='กดอีกครั้งเพื่อยืนยันการลบ';el.classList.add('pri');return}const sc=st.sync;st=fresh();st.sync=sc;save(true);resetArm=false;return go('home')}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b)});
-if(RO){st=fresh();go('teach')}else go('home');
+if(RO){st=fresh();go('teach')}else{checkUnlock();go('home')}
 doSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')doSync()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
