@@ -418,7 +418,7 @@ const R={};
 const AC=()=>CATS.find(c=>c.id===st.active)||CATS[0];
 R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
   app.innerHTML=`<section class="hero"><div class="card today"><div><h2>${playedToday?'วันนี้เล่นแล้ว เก่งมาก!':'ภารกิจวันนี้'}</h2>
-  <p class="mute tfont">คำใหม่ ${nw.length} คำ · ทบทวน ${Math.min(due.length,12)} คำ · ประมาณ 5 นาที</p>
+  <p class="mute tfont">คำใหม่ ${nw.length} คำ · ทบทวน ${Math.min(due.length,10)} คำ · ประมาณ 5 นาที</p>
   <div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100,dy.c/st.dgoal*100)}%;background:var(--ok)"></i></div>
   <p class="tfont" style="margin:0;font-weight:500">วันนี้ตอบถูก <b>${dy.c}</b>/${st.dgoal} ${dy.c>=st.dgoal?'✅ ครบเป้าแล้ว!':''} · เล่นไป ${dy.r} รอบ</p></div>
   <div class="big-n" aria-label="streak">🔥${streakNow()}</div></div>
@@ -434,8 +434,8 @@ R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount
     return`<button class="sk ${b>=3?'gold':''}" data-act="say" data-w="${esc(o.w)}"><span class="e">${o.e}</span><span>${b>=3?'⭐ ':''}${esc(o.w)}</span></button>`}).join('')}</div>
   <div class="tabs"><button data-act="prac">💪 ฝึกเพิ่ม</button><button data-act="chal">⏱ Challenge</button><button data-act="sum">📊 สรุปผล</button><button data-act="set">⚙️ ตั้งค่า</button></div>`};
 
-function newCount(due){return due.length>=12?0:Math.max(0,Math.min(6,(st.cap||30)-dayo().n))}
-function startSession(){const all=dueList(),due=all.slice(0,12);const nw=newList(newCount(all));
+function newCount(due){return Math.max(0,Math.min(8,(st.cap||30)-dayo().n))}
+function startSession(){const all=dueList(),due=all.slice(0,10);const nw=newList(newCount(all));
   if(!due.length&&!nw.length){const capped=dayo().n>=(st.cap||30);app.innerHTML=`<div class="card stage"><h2>${capped?'วันนี้เรียนคำใหม่ครบ '+st.cap+' คำแล้ว!':'ทบทวนครบหมดแล้ว!'}</h2><p class="tfont">${capped?'เก่งมาก พักให้สมองจำก่อน พรุ่งนี้มีคำใหม่อีก':'ยังไม่มีคำใหม่ให้เรียน'} ถ้ายังมีแรง ไปฝึกเพิ่มหรือเล่น Challenge ได้</p><div class="row c"><button data-act="home">กลับหน้าแรก</button><button data-act="prac">💪 ฝึกเพิ่ม</button><button class="pri" data-act="chal">Challenge</button></div></div>`;return}
   dayo().n+=nw.length;save();
   const ch=shuf([...nw,...due.filter(id=>box(id)<=1)]);
