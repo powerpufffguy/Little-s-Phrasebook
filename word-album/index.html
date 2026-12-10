@@ -434,8 +434,7 @@ const R={};
 const AC=()=>CATS.find(c=>c.id===st.active)||CATS[0];
 R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
   const RG=4,done=dy.r>=RG||(dy.n>=(st.cap||30)&&!due.length);
-  const join=!st.sync&&!Object.keys(st.words).length?`<div class="card" style="margin-bottom:14px"><h2>มีรหัสของตัวเองไหม?</h2><p class="note tfont">ถ้าครูให้รหัสมา ใส่ตรงนี้ ความคืบหน้าจะตามไปทุกเครื่อง</p><div class="row"><input id="jin" class="grow ans" style="font-size:18px;max-width:none" placeholder="xxxx-xxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="รหัส"><button class="pri" data-act="hjoin">เชื่อม</button></div><p id="jm" class="note tfont"></p></div>`:'';
-  app.innerHTML=join+`<section class="hero"><div class="card today"><div><h2>${done?'ภารกิจวันนี้เสร็จแล้ว! 🎉':'ภารกิจวันนี้: เล่น '+RG+' รอบ'}</h2>
+  app.innerHTML=`<section class="hero"><div class="card today"><div><h2>${done?'ภารกิจวันนี้เสร็จแล้ว! 🎉':'ภารกิจวันนี้: เล่น '+RG+' รอบ'}</h2>
   <div style="font-size:34px;letter-spacing:6px;line-height:1.2;margin:4px 0" aria-label="เล่นแล้ว ${dy.r} จาก ${RG} รอบ">${Array.from({length:Math.max(RG,dy.r)},(_,i)=>i<dy.r?'🟢':'⚪').join('')}</div>
   <p class="tfont" style="margin:0;font-weight:500">${done?'เก่งมาก! เล่นเพิ่มได้ถ้ายังมีแรง':'เหลืออีก '+(RG-dy.r)+' รอบ'} · รอบถัดไป: คำใหม่ ${nw.length} · ทบทวน ${Math.min(due.length,12)}</p>
   <p class="mute tfont" style="margin:2px 0 0">วันนี้ตอบถูก ${dy.c} ครั้ง${due.length>12?' · มีคำรอทบทวนค้าง '+due.length+' คำ (คำใหม่จะลดลงจนกว่าจะเคลียร์)':''}</p></div>
