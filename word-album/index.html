@@ -374,13 +374,13 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
-  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,n:o.day.n|0};return n}
+  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,n:o.day.n|0,x:o.day.x|0};return n}
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
   m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=a.name!=='Little'?a.name:b.name;m.sessions=mx('sessions');
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
-  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:Math.max(da.n,db.n)}:(da.d>db.d?da:db);return m}
+  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0)}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
 const canSync=()=>SB_URL.startsWith('https://')&&SB_KEY.length>20&&st.sync;
 async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{}),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t&&t!=='null'?JSON.parse(t):null}
@@ -433,10 +433,11 @@ function newList(n){const L=learning().map(c=>c.words.filter(id=>!ws(id)));const
 const R={};
 const AC=()=>CATS.find(c=>c.id===st.active)||CATS[0];
 R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
-  const RG=4,done=dy.r>=RG||(dy.n>=(st.cap||30)&&!due.length);
+  if(due.length>12&&!dy.x){dy.x=1;save()}
+  const RG=dy.x?5:4,done=dy.r>=RG||(dy.n>=(st.cap||30)&&!due.length);
   app.innerHTML=`<section class="hero"><div class="card today"><div><h2>${done?'ภารกิจวันนี้เสร็จแล้ว! 🎉':'ภารกิจวันนี้: เล่น '+RG+' รอบ'}</h2>
   <div style="font-size:34px;letter-spacing:6px;line-height:1.2;margin:4px 0" aria-label="เล่นแล้ว ${dy.r} จาก ${RG} รอบ">${Array.from({length:Math.max(RG,dy.r)},(_,i)=>i<dy.r?'🟢':'⚪').join('')}</div>
-  <p class="tfont" style="margin:0;font-weight:500">${done?'เก่งมาก! เล่นเพิ่มได้ถ้ายังมีแรง':'เหลืออีก '+(RG-dy.r)+' รอบ'} · รอบถัดไป: คำใหม่ ${nw.length} · ทบทวน ${Math.min(due.length,12)}</p>
+  <p class="tfont" style="margin:0;font-weight:500">${done?'เก่งมาก! เล่นเพิ่มได้ถ้ายังมีแรง':'เหลืออีก '+(RG-dy.r)+' รอบ'+(dy.x?' (วันนี้คำทบทวนเยอะ เลยเพิ่มเป็น 5 รอบ)':'')} · รอบถัดไป: คำใหม่ ${nw.length} · ทบทวน ${Math.min(due.length,12)}</p>
   <p class="mute tfont" style="margin:2px 0 0">วันนี้ตอบถูก ${dy.c} ครั้ง${due.length>12?' · มีคำรอทบทวนค้าง '+due.length+' คำ (คำใหม่จะลดลงจนกว่าจะเคลียร์)':''}</p></div>
   <div class="big-n" aria-label="streak">🔥${streakNow()}</div></div>
   <button class="pri" data-act="start" style="font-size:22px;min-height:64px">${playedToday?'เล่นอีกรอบ':'เริ่มเล่น'}</button></section>
