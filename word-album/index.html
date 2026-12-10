@@ -417,10 +417,11 @@ function newList(n){const L=learning().map(c=>c.words.filter(id=>!ws(id)));const
 const R={};
 const AC=()=>CATS.find(c=>c.id===st.active)||CATS[0];
 R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
-  app.innerHTML=`<section class="hero"><div class="card today"><div><h2>${playedToday?'วันนี้เล่นแล้ว เก่งมาก!':'ภารกิจวันนี้'}</h2>
-  <p class="mute tfont">คำใหม่ ${nw.length} คำ · ทบทวน ${Math.min(due.length,10)} คำ · ประมาณ 5 นาที</p>
-  <div class="bar" style="margin:10px 0 6px"><i style="width:${Math.min(100,dy.c/st.dgoal*100)}%;background:var(--ok)"></i></div>
-  <p class="tfont" style="margin:0;font-weight:500">วันนี้ตอบถูก <b>${dy.c}</b>/${st.dgoal} ${dy.c>=st.dgoal?'✅ ครบเป้าแล้ว!':''} · เล่นไป ${dy.r} รอบ</p></div>
+  const RG=4,done=dy.r>=RG||(dy.n>=(st.cap||30)&&!due.length);
+  app.innerHTML=`<section class="hero"><div class="card today"><div><h2>${done?'ภารกิจวันนี้เสร็จแล้ว! 🎉':'ภารกิจวันนี้: เล่น '+RG+' รอบ'}</h2>
+  <div style="font-size:34px;letter-spacing:6px;line-height:1.2;margin:4px 0" aria-label="เล่นแล้ว ${dy.r} จาก ${RG} รอบ">${Array.from({length:Math.max(RG,dy.r)},(_,i)=>i<dy.r?'🟢':'⚪').join('')}</div>
+  <p class="tfont" style="margin:0;font-weight:500">${done?'เก่งมาก! เล่นเพิ่มได้ถ้ายังมีแรง':'เหลืออีก '+(RG-dy.r)+' รอบ'} · รอบถัดไป: คำใหม่ ${nw.length} · ทบทวน ${Math.min(due.length,10)}</p>
+  <p class="mute tfont" style="margin:2px 0 0">วันนี้ตอบถูก ${dy.c} ครั้ง${due.length>10?' · ยังมีคำรอทบทวนอีก '+due.length+' คำ':''}</p></div>
   <div class="big-n" aria-label="streak">🔥${streakNow()}</div></div>
   <button class="pri" data-act="start" style="font-size:22px;min-height:64px">${playedToday?'เล่นอีกรอบ':'เริ่มเล่น'}</button></section>
   <h2>สมุดสะสม</h2><p class="mute tfont">คำใหม่มาจาก 2 หมวดที่ 📖 เปิดอยู่ สลับกันไป · แตะหมวดเพื่อดูสติกเกอร์</p>
