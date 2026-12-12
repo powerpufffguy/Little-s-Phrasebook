@@ -438,6 +438,9 @@ function newList(n){const L=learning().map(c=>c.words.filter(id=>!ws(id)));const
   for(let k=0;out.length<n&&L.some(l=>l.length);k++){const l=L[k%L.length];if(l.length)out.push(l.shift())}return out}
 
 const R={};
+const BC=['#a8d4ff','#3d8bfd','#b8c0cc','#7b6fd6','#e9a500'];
+const SB=ws_=>{const n=ws_.length;return'<div class="bar" style="display:flex">'+[1,2,3,4,5].map(b=>{const k=ws_.filter(id=>box(id)===b).length;return k?`<i style="width:${k/n*100}%;background:${BC[b-1]};border-radius:0" title="Box ${b}: ${k}"></i>`:''}).join('')+'</div>'};
+const SBL='<div class="legend tfont" style="margin:6px 0 0">'+['Box 1','Box 2','Box 3','Box 4','⭐ Box 5'].map((t,i)=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${BC[i]};vertical-align:-1px"></i> ${t}</span>`).join('')+'</div>';
 const AC=()=>CATS.find(c=>c.id===st.active)||CATS[0];
 R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
   if(due.length>12&&!dy.x){dy.x=1;save()}
@@ -448,11 +451,11 @@ R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount
   <p class="mute tfont" style="margin:2px 0 0">วันนี้ตอบถูก ${dy.c} ครั้ง${due.length>12?' · มีคำรอทบทวนค้าง '+due.length+' คำ (คำใหม่จะลดลงจนกว่าจะเคลียร์)':''}</p></div>
   <div class="big-n" aria-label="streak">🔥${streakNow()}</div></div>
   <button class="pri" data-act="start" style="font-size:22px;min-height:64px">${playedToday?'เล่นอีกรอบ':'เริ่มเล่น'}</button></section>
-  <h2>สมุดสะสม</h2><p class="mute tfont">คำใหม่มาจาก 2 หมวดที่ 📖 เปิดอยู่ สลับกันไป · แตะหมวดเพื่อดูสติกเกอร์</p>
+  <h2>สมุดสะสม</h2>${SBL}<p class="mute tfont">คำใหม่มาจาก 2 หมวดที่ 📖 เปิดอยู่ สลับกันไป · แตะหมวดเพื่อดูสติกเกอร์</p>
   <div class="pages">${CATS.map(c=>{const lock=!st.unlocked.includes(c.id),m=c.words.filter(id=>box(id)>=5).length,seen=c.words.filter(id=>ws(id)).length;
     const lr=LR.includes(c.id);return`<button class="page ${lr?'on':''} ${lock?'lock':''}" data-act="cat" data-c="${c.id}" ${lock?'disabled':''}>
     <span class="em">${c.cz?'📝 Aa':c.words.slice(0,5).map(id=>W[id].e).join('')}</span><h3>${c.name} <span class="th" style="font-size:16px">${c.th}</span></h3>
-    <div class="bar"><i style="width:${m/c.words.length*100}%"></i></div><span class="mute tfont">${lock?'ล็อกอยู่ — จะเปิดเมื่อเรียนหมวดก่อนหน้าครบ':`${lr?'📖 กำลังเรียน · ':''}จำได้จริง ${m}/${c.words.length} · เคยเห็น ${seen}`}</span></button>`}).join('')}</div>
+    ${SB(c.words)}<span class="mute tfont">${lock?'ล็อกอยู่ — จะเปิดเมื่อเรียนหมวดก่อนหน้าครบ':`${lr?'📖 กำลังเรียน · ':''}จำได้จริง ${m}/${c.words.length} · เคยเห็น ${seen}`}</span></button>`}).join('')}</div>
   <h2 style="margin-top:22px">สติกเกอร์หมวด ${AC().name}</h2>
   <div class="legend tfont"><span>⬜ ยังไม่เจอ</span><span>🟦 Box 1–2</span><span>🥈 Box 3–4</span><span>⭐ จำได้จริง (Box 5)</span></div>
   <div class="stk">${AC().words.map(id=>{const b=box(id),o=W[id];if(!ws(id))return`<div class="sk card no" aria-label="ยังไม่เจอ"><span class="e">${o.e}</span><span>?</span></div>`;
@@ -532,7 +535,7 @@ R.sum=()=>{const tot=st.tc+(st.th|0)+st.tw,acc=tot?Math.round(st.tc/tot*100):0,b
   <div class="stat"><div class="n">⏱${st.hi}</div><div class="l">Challenge สูงสุด</div></div></div>
   <h3 style="margin:8px 0 4px">กล่อง Leitner</h3><div class="catrow" style="grid-template-columns:repeat(5,minmax(0,1fr));text-align:center">${bx.map((n,i)=>`<span class="stat" style="padding:6px"><b style="font-size:22px">${n}</b><br><span class="note">Box ${i+1}<br>${['ทุกวัน','ทุก 3 วัน','ทุกสัปดาห์','ทุก 2 สัปดาห์','จำได้จริง'][i]}</span></span>`).join('')}</div>
   ${lee.length?`<h3 style="margin:14px 0 4px">🧱 คำดื้อ (ผิด 3+ ครั้ง) — ควรสอนในคาบ</h3><p class="tfont">${lee.map(id=>P(W[id]).startsWith('<')?esc(W[id].w):W[id].e+' '+esc(W[id].w)).join(' · ')}</p>`:''}
-  <h3 style="margin:8px 0 4px">ความคืบหน้าแต่ละหมวด (จำได้จริง)</h3>${CATS.map(c=>{const m=c.words.filter(id=>box(id)>=5).length;return`<div class="catrow"><span>${c.name}</span><div class="bar"><i style="width:${m/c.words.length*100}%"></i></div><span>${m}/${c.words.length}</span></div>`}).join('')}
+  <h3 style="margin:8px 0 4px">ความคืบหน้าแต่ละหมวด (จำได้จริง)</h3>${CATS.map(c=>{const m=c.words.filter(id=>box(id)>=5).length;return`<div class="catrow"><span>${c.name}</span>${SB(c.words)}<span>${m}/${c.words.length}</span></div>`}).join('')}
   <h3 style="margin:14px 0 4px">คำที่พลาดบ่อย</h3>${miss.length?`<ul class="list">${miss.map(id=>`<li><span class="e">${P(W[id])}</span><span><b>${esc(W[id].w)}</b> <span class="tfont mute">${W[id].t}</span></span><span class="mute">พลาด ${ws(id).w}</span></li>`).join('')}</ul>`:'<p class="mute tfont">ยังไม่มี</p>'}
   <div class="row c" style="margin-top:16px"><button data-act="home">กลับหน้าแรก</button></div></div>`};
 
