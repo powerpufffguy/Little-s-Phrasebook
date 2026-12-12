@@ -438,7 +438,7 @@ function newList(n){const L=learning().map(c=>c.words.filter(id=>!ws(id)));const
   for(let k=0;out.length<n&&L.some(l=>l.length);k++){const l=L[k%L.length];if(l.length)out.push(l.shift())}return out}
 
 const R={};
-const BC=['#a8d4ff','#3d8bfd','#b8c0cc','#7b6fd6','#e9a500'];
+const BC=['#ffe3ef','#ffbcd8','#ff8fbd','#f2559b','#c22a73'];
 const SB=ws_=>{const n=ws_.length;return'<div class="bar" style="display:flex">'+[1,2,3,4,5].map(b=>{const k=ws_.filter(id=>box(id)===b).length;return k?`<i style="width:${k/n*100}%;background:${BC[b-1]};border-radius:0" title="Box ${b}: ${k}"></i>`:''}).join('')+'</div>'};
 const SBL='<div class="legend tfont" style="margin:6px 0 0">'+['Box 1','Box 2','Box 3','Box 4','⭐ Box 5'].map((t,i)=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${BC[i]};vertical-align:-1px"></i> ${t}</span>`).join('')+'</div>';
 const AC=()=>CATS.find(c=>c.id===st.active)||CATS[0];
