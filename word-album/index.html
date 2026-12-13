@@ -388,7 +388,7 @@ const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_T
 const DRE=/^\d{4}-\d\d-\d\d$/;
 function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='object'&&o.words)||{};
   Object.keys(ow).forEach(k=>{const w=ow[k];if(W[k]&&w&&typeof w.b==='number'){const x=Array.isArray(w.x)?w.x.filter(e=>e&&'scf'.includes(e.t)&&typeof e.v==='string'&&DRE.test(e.d)).slice(-5).map(e=>({t:e.t,v:e.v.slice(0,30),d:e.d,o:typeof e.o==='string'&&W[e.o]?e.o:undefined})):[];n.words[k]={b:Math.max(0,Math.min(5,w.b|0)),c:w.c|0,w:w.w|0,due:DRE.test(w.due)?w.due:today(),x}}});
-  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.nth=!!o.nth;n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
+  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.nth=!!o.nth;n.pt={p:(o.pt&&o.pt.p)|0,f:(o.pt&&o.pt.f)|0};n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
@@ -396,7 +396,7 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
-  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!(a.vb||b.vb);m.nth=!!b.nth;m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
+  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!(a.vb||b.vb);m.nth=!!b.nth;m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
   const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
@@ -615,9 +615,9 @@ function act(a,el,gave){
     <input id="kin" ${o.f?'type="hidden"':'class="ans"'} autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำ" placeholder="type here">
     <div class="row c" style="margin-top:8px"><button data-act="kback" id="kbb">🤷 ไม่รู้ ดูคำ</button><button class="pri" data-act="ksub" id="ksb">ส่งคำตอบ</button></div><div id="fb" class="fb" hidden></div></div>`;
     if(o.f){vfBind(()=>act('ksub'));return}const k=document.getElementById('kin');k.focus();k.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('ksub')}});return}
-  if(a==='kback'){(S.pre=S.pre||new Set()).add(S.nw[S.learn]);return R.learn()}
+  if(a==='kback'){(S.pre=S.pre||new Set()).add(S.nw[S.learn]);st.pt=st.pt||{p:0,f:0};st.pt.f++;save();return R.learn()}
   if(a==='ksub'){if(S.lock)return;const id=S.nw[S.learn],o=W[id],k=document.getElementById('kin'),vf=o.f?[0,1,2].map(i=>document.getElementById('vf'+i)):null;if(vf){const e=vf.find(x=>!x.value.trim());if(e)return e.focus();k.value=vf.map(x=>x.value.trim()).join(' – ')}if(!k.value.trim())return k.focus();S.lock=true;k.readOnly=true;if(vf)vf.forEach(x=>x.readOnly=true);['kbb','ksb'].forEach(x=>document.getElementById(x).disabled=true);say(o.f?o.f.join(', '):o.w);
-    if(vf?vbCheck(o,vf.map(x=>x.value))==='ok':check(id,k.value)==='ok'){const ids=o.f?CATS.find(c=>c.id===o.cat).words.filter(x=>W[x].f&&W[x].f[0]===o.f[0]):[id];ids.forEach(x=>{if(!st.words[x])st.words[x]={b:3,c:1,w:0,due:addDays(INT[3])};S.choose=S.choose.filter(y=>y!==x);S.type=S.type.filter(y=>y!==x);const j=S.nw.indexOf(x);if(j>=0){S.nw.splice(j,1);S.nnew--;if(j<S.learn)S.learn--}});save();
+    if(vf?vbCheck(o,vf.map(x=>x.value))==='ok':check(id,k.value)==='ok'){const ids=o.f?CATS.find(c=>c.id===o.cat).words.filter(x=>W[x].f&&W[x].f[0]===o.f[0]):[id];st.pt=st.pt||{p:0,f:0};st.pt.p++;ids.forEach(x=>{if(!st.words[x])st.words[x]={b:3,c:1,w:0,due:addDays(INT[3])};S.choose=S.choose.filter(y=>y!==x);S.type=S.type.filter(y=>y!==x);const j=S.nw.indexOf(x);if(j>=0){S.nw.splice(j,1);S.nnew--;if(j<S.learn)S.learn--}});save();
       return fb('g','เก่ง! ข้ามคำนี้ไปก่อน จะกลับมาถามอีกใน 7 วัน (ไม่นับโควตาคำใหม่)','knext')}
     (S.miss=S.miss||{})[id]=k.value;return act('kback')}
   if(a==='knext'){if(S.learn<S.nw.length)return R.learn();if(!S.choose.length&&!S.type.length)return startSession();view=S.choose.length?'choose':'type';return R[view]()}
