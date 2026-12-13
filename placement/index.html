@@ -58,7 +58,9 @@ const BANDS=[
 {id:7,cefr:'B2–C1',label:'ศัพท์วิชาการ ชุด 1',w:[['hypothesis','n','สมมติฐาน'],['mechanism','n','กลไก'],['criterion','n','เกณฑ์'],['discrepancy','n','ความไม่ตรงกัน'],['deduce','v','อนุมาน, ลงความเห็น'],['enhance','v','ยกระดับ, เพิ่มพูน'],['allocate','v','จัดสรร'],['verify','v','ตรวจสอบยืนยัน'],['empirical','adj','เชิงประจักษ์'],['explicit','adj','ชัดแจ้ง'],['preliminary','adj','เบื้องต้น'],['adverse','adj','ในทางลบ, ไม่พึงประสงค์']]},
 {id:8,cefr:'C1',label:'ศัพท์วิชาการ ชุด 2',w:[['paradigm','n','กระบวนทัศน์'],['anomaly','n','ความผิดปกติ'],['synthesis','n','การสังเคราะห์'],['impetus','n','แรงผลักดัน'],['mitigate','v','บรรเทา'],['exacerbate','v','ทำให้แย่ลง'],['delineate','v','กำหนดขอบเขต, แจกแจง'],['juxtapose','v','วางเทียบเคียงกัน'],['ubiquitous','adj','มีอยู่ทุกหนแห่ง'],['intrinsic','adj','โดยเนื้อแท้'],['salient','adj','โดดเด่น, สำคัญ'],['tenuous','adj','อ่อน, ไม่มีน้ำหนัก']]}
 ];
-const PASS=10,STOP=6; // pass a band = 10/12 (83%); a band at 6/12 or lower ends the test
+/* pseudowords (not real English): picking a meaning for one = guessing */
+const FAKE=[[['frane','n'],['sloat','v'],['dorch','adj']],[['plimber','n'],['scorran','v'],['wendle','adj']],[['flosket','n'],['ambrine','v'],['contrell','adj']],[['purvine','n'],['dellock','v'],['mastoral','adj']],[['galvery','n'],['obstrate','v'],['trenchet','adj']],[['sumptrel','n'],['disquate','v'],['verbulous','adj']],[['morphesis','n'],['inductate','v'],['transverous','adj']],[['ludicate','n'],['epistrate','v'],['pervasional','adj']]];
+const PASS=10,STOP=6,MAXFAKE=1; // pass a band = 10/12 (83%); a band at 6/12 or lower ends the test
 const POOL={};BANDS.forEach(b=>b.w.forEach(x=>(POOL[x[1]]=POOL[x[1]]||[]).push(x[2])));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -68,7 +70,7 @@ let S;
 function home(){
   $.innerHTML=`<h1>Vocab Placement Test</h1><p class="sub th">แบบทดสอบวัดระดับคำศัพท์ ใช้เวลาประมาณ 5–15 นาที</p>
   <div class="card stack th">
-    <p style="margin:0">เลือกความหมายภาษาไทยของคำที่เห็น ถ้า<b>ไม่รู้จริง ๆ ให้กด "ไม่รู้"</b> อย่าเดา เพราะผลจะใช้เลือกคำศัพท์ให้เหมาะกับเรา</p>
+    <p style="margin:0">เลือกความหมายภาษาไทยของคำที่เห็น ถ้า<b>ไม่รู้จริง ๆ ให้กด "ไม่รู้ / ไม่มีคำนี้"</b> อย่าเดา บางคำเป็นคำปลอมที่ไม่มีอยู่จริง ถ้าเดาความหมายให้คำปลอม ระบบจะรู้</p>
     <p style="margin:0">คำจะยากขึ้นเรื่อย ๆ และแบบทดสอบจะจบเองเมื่อถึงระดับที่ยากเกินไป</p>
     <label for="nm">ชื่อเล่น (ภาษาอังกฤษ)</label><input id="nm" autocomplete="off" placeholder="เช่น Patter">
     <div id="msg" class="err"></div>
@@ -78,30 +80,32 @@ function home(){
     S={name:n,b:0,q:[],i:0,res:[],t0:Date.now()};startBand()};
   document.getElementById('go').onclick=go;document.getElementById('nm').onkeydown=e=>{if(e.key==='Enter')go()};
 }
-function startBand(){const b=BANDS[S.b];S.q=shuf(b.w);S.i=0;S.cur={band:b.id,cefr:b.cefr,correct:0,wrong:[],unknown:[]};ask()}
+function startBand(){const b=BANDS[S.b];S.q=shuf([...b.w,...FAKE[S.b].map(f=>[f[0],f[1],null])]);S.i=0;S.cur={band:b.id,cefr:b.cefr,correct:0,wrong:[],unknown:[],fake:0,fakes:[]};ask()}
 function ask(){
   const b=BANDS[S.b],w=S.q[S.i];
-  const d=shuf(POOL[w[1]].filter(m=>m!==w[2])).slice(0,3);
-  const opts=shuf([w[2],...d]);
-  const done=S.b*12+S.i,pct=Math.round(done/(BANDS.length*12)*100);
-  $.innerHTML=`<div class="meta th"><span>ด่าน ${b.id} / ${BANDS.length}</span><span>ข้อ ${S.i+1} / 12</span></div>
+  const d=shuf(POOL[w[1]].filter(m=>m!==w[2])).slice(0,w[2]?3:4);
+  const opts=shuf(w[2]?[w[2],...d]:d),N=S.q.length;
+  const pct=Math.round((S.b+S.i/N)/BANDS.length*100);
+  $.innerHTML=`<div class="meta th"><span>ด่าน ${b.id} / ${BANDS.length}</span><span>ข้อ ${S.i+1} / ${N}</span></div>
   <div class="bar"><i style="width:${pct}%"></i></div>
   <div class="card"><div class="pos">${w[1]==='n'?'noun':w[1]==='v'?'verb':'adjective'}</div><div class="word">${esc(w[0])}</div>
-  <div class="opts th">${opts.map((o,k)=>`<button data-o="${k}">${esc(o)}</button>`).join('')}<button class="ghost" data-o="x">ไม่รู้</button></div></div>`;
+  <div class="opts th">${opts.map((o,k)=>`<button data-o="${k}">${esc(o)}</button>`).join('')}<button class="ghost" data-o="x">ไม่รู้ / ไม่มีคำนี้</button></div></div>`;
   $.querySelectorAll('[data-o]').forEach(el=>el.onclick=()=>{
     const v=el.dataset.o;
-    if(v==='x')S.cur.unknown.push(w[0]);else if(opts[+v]===w[2])S.cur.correct++;else S.cur.wrong.push(w[0]);
-    if(++S.i<12)ask();else endBand()});
+    if(!w[2]){if(v!=='x'){S.cur.fake++;S.cur.fakes.push(w[0])}}
+    else if(v==='x')S.cur.unknown.push(w[0]);else if(opts[+v]===w[2])S.cur.correct++;else S.cur.wrong.push(w[0]);
+    if(++S.i<N)ask();else endBand()});
 }
 function endBand(){
   S.res.push(S.cur);const c=S.cur.correct,last2=S.res.slice(-2);
-  const stop=c<=STOP||(last2.length===2&&last2.every(r=>r.correct<PASS))||S.b===BANDS.length-1;
+  const stop=c<=STOP||(last2.length===2&&last2.every(r=>!ok(r)))||S.b===BANDS.length-1;
   if(stop)finish();else{S.b++;startBand()}
 }
-function levelOf(res){let lv=0;for(const r of res){if(r.correct>=PASS)lv=r.band;else break}return lv}
+const ok=r=>r.correct>=PASS&&r.fake<=MAXFAKE;
+function levelOf(res){let lv=0;for(const r of res){if(ok(r))lv=r.band;else break}return lv}
 async function finish(){
   const lv=levelOf(S.res),start=Math.min(lv+1,BANDS.length);
-  const data={bands:S.res,passed_band:lv,start_band:start,level:lv?BANDS[lv-1].cefr:'ต่ำกว่า A1',secs:Math.round((Date.now()-S.t0)/1000),v:1};
+  const data={guesses:S.res.reduce((a,r)=>a+r.fake,0),bands:S.res,passed_band:lv,start_band:start,level:lv?BANDS[lv-1].cefr:'ต่ำกว่า A1',secs:Math.round((Date.now()-S.t0)/1000),v:1};
   $.innerHTML=`<div class="card th stack" style="text-align:center"><p style="margin:0">ทำเสร็จแล้ว ${esc(S.name)}!</p>
   <div class="big">${lv?'ผ่านด่าน '+lv:'เริ่มด่าน 1'}</div>
   <p style="margin:0;color:var(--mute)">ครูจะใช้ผลนี้เลือกชุดคำศัพท์ให้</p><p id="sv" style="margin:0">กำลังส่งผล…</p></div>`;
@@ -120,9 +124,9 @@ async function teacher(){
     try{const rows=await rpc('pt_list',{p_key:k});if(!rows.length){out.textContent='ยังไม่มีผล (หรือรหัสผิด)';return}
       const latest={};rows.forEach(r=>{const n=r.name.toLowerCase();if(!latest[n])latest[n]=r});
       const list=Object.values(latest).sort((a,b)=>b.data.passed_band-a.data.passed_band||a.name.localeCompare(b.name));
-      out.innerHTML=`<div class="wrapx"><table><tr><th>ชื่อ</th><th>ผ่าน</th><th>คะแนนรายด่าน</th><th>เวลา</th></tr>${list.map(r=>{const d=r.data;
-        return `<tr><td><b>${esc(r.name)}</b></td><td><span class="tag">${d.passed_band?('ด่าน '+d.passed_band+' · '+esc(d.level)):'—'}</span></td><td>${d.bands.map(x=>`${x.band}: ${x.correct}/12`).join(' · ')}</td><td>${Math.round(d.secs/60)} น.</td></tr>`}).join('')}</table></div>
-        <p style="color:var(--mute);font-size:14px">แสดงผลล่าสุดของแต่ละคน · ผ่าน = ได้ ${PASS}/12 ขึ้นไปติดต่อกันจากด่าน 1 · ทั้งหมด ${rows.length} ครั้ง</p>`}
+      out.innerHTML=`<div class="wrapx"><table><tr><th>ชื่อ</th><th>ผ่าน</th><th>คะแนนรายด่าน</th><th>เดาคำปลอม</th><th>เวลา</th></tr>${list.map(r=>{const d=r.data;
+        return `<tr><td><b>${esc(r.name)}</b></td><td><span class="tag">${d.passed_band?('ด่าน '+d.passed_band+' · '+esc(d.level)):'—'}</span></td><td>${d.bands.map(x=>`${x.band}: ${x.correct}/12`).join(' · ')}</td><td>${d.guesses?`<b class="err">${d.guesses}</b> (${esc(d.bands.flatMap(x=>x.fakes||[]).join(', '))})`:'0'}</td><td>${Math.round(d.secs/60)} น.</td></tr>`}).join('')}</table></div>
+        <p style="color:var(--mute);font-size:14px">แสดงผลล่าสุดของแต่ละคน · ผ่าน = ได้ ${PASS}/12 ขึ้นไปและเดาคำปลอมไม่เกิน ${MAXFAKE} คำ ติดต่อกันจากด่าน 1 · ทั้งหมด ${rows.length} ครั้ง</p>`}
     catch(e){out.innerHTML='<span class="err">โหลดไม่สำเร็จ</span>'}};
   document.getElementById('ld').onclick=load;if(key)load();
 }
