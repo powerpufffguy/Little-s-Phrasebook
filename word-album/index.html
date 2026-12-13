@@ -359,7 +359,7 @@ const VB=[["AAA","cut","cut","cut","ตัด","Yesterday I ___ my finger with a
 VB.forEach(([g,v1,v2,v3,th,s2,s3])=>{const c=CATS.find(x=>x.vb===g);[[2,v2,s2],[3,v3,s3]].forEach(([k,w,se])=>{const id=c.id+':'+v1+':'+k;W[id]={id,w,e:'🔁',t:v1+' → ช่อง '+k+' ('+th+')',p:'V'+k,s:se,alts:[],cat:c.id,cz:true,f:[v1,v2,v3],th};ORDER.push(id);c.words.push(id)})});
 const LADDER={2:1,3:3,4:5,5:7,6:9,7:11};
 const VC=()=>(st.lv?CATS.filter(c=>c.m6&&c.m6>=(LADDER[st.lv]||1)):CATS.filter(c=>!c.m6&&!c.vb)).concat(st.vb?CATS.filter(c=>c.vb):[]);
-const TH=o=>{const t=o.f?(st.nth?'':o.th):(st.nth?'':o.t);return t?`<div class="th">(${esc(t)})</div>`:''};
+const TH=o=>{const t=o.f?'':(st.nth?'':o.t);return t?`<div class="th">(${esc(t)})</div>`:''};
 const VW=()=>VC().flatMap(c=>c.words);
 const STRESS={apple:'*ap.ple',banana:'ba.*na.na',orange:'*or.ange',watermelon:'*wa.ter.mel.on',strawberry:'*straw.ber.ry',mango:'*man.go',pineapple:'*pine.ap.ple',lemon:'*lem.on',carrot:'*car.rot',tomato:'to.*ma.to',potato:'po.*ta.to',noodles:'*noo.dles',water:'*wa.ter',coffee:'*cof.fee','ice cream':'*ice. cream',cookie:'*cook.ie',chocolate:'*choc.o.late',candy:'*can.dy',pizza:'*piz.za',hamburger:'*ham.bur.ger',chicken:'*chick.en',honey:'*hon.ey',sandwich:'*sand.wich',
 rabbit:'*rab.bit',elephant:'*el.e.phant',tiger:'*ti.ger',lion:'*li.on',monkey:'*mon.key',turtle:'*tur.tle',butterfly:'*but.ter.fly',spider:'*spi.der',giraffe:'gi.*raffe',zebra:'*ze.bra',crocodile:'*croc.o.dile',dolphin:'*dol.phin',penguin:'*pen.guin',camel:'*cam.el',kangaroo:'kan.ga.*roo',
