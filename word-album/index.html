@@ -505,11 +505,13 @@ R.type=()=>{const redo=S.ti>=S.type.length;const id=redo?S.redo[S.ti-S.type.leng
   const total=S.type.length+S.redo.length;
   app.innerHTML=`${topbar(S.practice?'💪 ฝึกเพิ่ม':redo?'3 · พิมพ์ตามอีกรอบ':'3 · พิมพ์คำ',S.ti,total)}<div class="card stage">${o.cz?`<div class="sen">${SEN(o)}</div>${TH(o)}`:`<div class="pic sm">${P(o)}</div>`}
   ${S.free?'<p class="tfont" style="margin:0">คำดื้อ: ให้ตัวแรกฟรี 💪</p>':''}${redo?`<p class="tfont">คำนี้เมื่อกี้พลาด ลองพิมพ์อีกครั้ง (${o.t})</p>`:''}
-  <div class="slots" id="slots"></div>
-  <input id="ans" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำภาษาอังกฤษ" placeholder="type here">
-  <div class="row c" style="margin-top:8px"><button data-act="giveup" id="gub">🤷 ไม่รู้</button><button data-act="hint" id="hintb">💡 ใบ้ (<span id="hl">${S.maxh-S.hint}</span>)</button><button class="pri" data-act="submit" id="subb">ส่งคำตอบ</button></div>
-  <div id="fb" class="fb" hidden></div></div>`;slots(o.w,S.hint);const a=document.getElementById('ans');a.focus();a.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('submit')}})};
-function slots(w,k){document.getElementById('slots').innerHTML=[...w].map((ch,i)=>ch===' '?'<span class="gap"></span>':`<span>${i<k?esc(ch):''}</span>`).join('')}
+  ${o.f?`<p class="tfont" style="margin:0">พิมพ์ให้ครบ 3 ช่อง</p><div class="row c" style="gap:6px;flex-wrap:nowrap;width:100%;max-width:440px">${['V1','V2','V3'].map((l,i)=>`<input id="vf${i}" class="ans" style="font-size:20px;padding:8px 4px;min-width:0" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="${i<2?'next':'done'}" aria-label="${l}" placeholder="${l}">`).join('')}</div><input id="ans" type="hidden">`:`<div class="slots" id="slots"></div>
+  <input id="ans" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำภาษาอังกฤษ" placeholder="type here">`}
+  <div class="row c" style="margin-top:8px"><button data-act="giveup" id="gub">🤷 ไม่รู้</button><button data-act="hint" id="hintb" ${o.f?'hidden':''}>💡 ใบ้ (<span id="hl">${S.maxh-S.hint}</span>)</button><button class="pri" data-act="submit" id="subb">ส่งคำตอบ</button></div>
+  <div id="fb" class="fb" hidden></div></div>`;slots(o.w,S.hint);if(o.f){const fs=[0,1,2].map(i=>document.getElementById('vf'+i));fs[0].focus();fs.forEach((x,i)=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i<2&&!fs[i+1].value.trim())fs[i+1].focus();else act('submit')}}))}else{const a=document.getElementById('ans');a.focus();a.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('submit')}})}};
+const VBL=o=>`<div class="sen tfont" style="font-weight:800">${o.f.map(esc).join(' – ')}</div>`;
+const vbCheck=(o,vals)=>{const st3=vals.map((x,i)=>{const v=norm(x),w=norm(o.f[i]);return v===w?'ok':(v.length>=3&&w.length>=4&&lev(v,w)<=1)?'almost':'no'});return st3.every(x=>x==='ok')?'ok':st3.every(x=>x!=='no')?'almost':'no'};
+function slots(w,k){if(!document.getElementById('slots'))return;document.getElementById('slots').innerHTML=[...w].map((ch,i)=>ch===' '?'<span class="gap"></span>':`<span>${i<k?esc(ch):''}</span>`).join('')}
 function curType(){return S.ti>=S.type.length?S.redo[S.ti-S.type.length]:S.type[S.ti]}
 function fb(cls,html,next){const f=document.getElementById('fb');f.hidden=false;f.className='fb '+cls;f.innerHTML=html+(next?`<div class="row end" style="margin-top:8px"><button class="pri" data-act="${next}" id="nextb">ต่อไป</button></div>`:'');const nb=document.getElementById('nextb');if(nb)nb.focus()}
 
@@ -614,20 +616,21 @@ function act(a,el,gave){
     return fb('b',`ยังไม่ใช่ — คำนี้คือ <span class="tfont">${W[id].t}</span>`,'cnext')}
   if(a==='cnext'){S.ci++;if(S.ci<S.choose.length)return R.choose();view='type';return R.type()}
   if(a==='hint'){if(S.lock)return;const o=W[curType()];if(S.hint<S.maxh){S.hint++;slots(o.w,S.hint)}document.getElementById('hl').textContent=S.maxh-S.hint;if(S.hint>=S.maxh)el.disabled=true;document.getElementById('ans').focus();return}
-  if(a==='giveup'){if(S.lock)return;document.getElementById('ans').value='';return act('submit',null,true)}
-  if(a==='submit'){if(S.lock)return;const id=curType(),o=W[id],inp=document.getElementById('ans'),v=inp.value;if(!v.trim()&&!gave)return inp.focus();
-    const redo=S.ti>=S.type.length,r=gave?'no':check(id,v);S.tries++;
+  if(a==='giveup'){if(S.lock)return;document.getElementById('ans').value='';[0,1,2].forEach(i=>{const x=document.getElementById('vf'+i);if(x)x.value=''});return act('submit',null,true)}
+  if(a==='submit'){if(S.lock)return;const id=curType(),o=W[id],inp=document.getElementById('ans'),vf=o.f?[0,1,2].map(i=>document.getElementById('vf'+i)):null;if(vf){const e=vf.find(x=>!x.value.trim());if(e&&!gave)return e.focus();inp.value=vf.map(x=>x.value.trim()).join(' – ')}const v=inp.value;if(!v.trim()&&!gave)return inp.focus();
+    const redo=S.ti>=S.type.length,r=gave?'no':vf?vbCheck(o,vf.map(x=>x.value)):check(id,v);S.tries++;
     if(r==='almost'&&S.tries<3){S.misspell=v;inp.select();return fb('m','เกือบแล้ว! สะกดผิดนิดเดียว ลองอีกที (ไม่เสียใบ้)')}
-    S.lock=true;inp.readOnly=true;['hintb','subb','gub'].forEach(x=>document.getElementById(x).disabled=true);say(o.w);
+    S.lock=true;inp.readOnly=true;if(vf)vf.forEach(x=>x.readOnly=true);['hintb','subb','gub'].forEach(x=>document.getElementById(x).disabled=true);say(o.f?o.f.join(', '):o.w);
     const first=!redo&&!S.res[id];
     if(r==='ok'){const clean1=S.tries===1&&S.hint<=S.free;if(first){const g=clean1?'good':'ok';S.res[id]=g;if(S.practice){if(clean1)dayo().c++;save()}else{grade(id,g);if(S.misspell){logErr(id,'s',S.misspell);save()}}}S.misspell='';
-      return fb('g',`${clean1?'ถูกต้อง!':'ถูก แต่ใช้ตัวช่วย — คำนี้ยังอยู่กล่องเดิม'} <span class="tfont">${o.t}</span><div class="word" style="font-size:36px">${sw(o)}</div>`,'tnext')}
-    const cl=gave?{t:'f'}:classify(id,v);S.misspell='';
+      return fb('g',`${clean1?'ถูกต้อง!':'ถูก แต่ใช้ตัวช่วย — คำนี้ยังอยู่กล่องเดิม'} <span class="tfont">${o.t}</span>${o.f?VBL(o):`<div class="word" style="font-size:36px">${sw(o)}</div>`}`,'tnext')}
+    const cl=gave?{t:'f'}:vf?{t:'v'}:classify(id,v);S.misspell='';
     if(first){S.res[id]='fail';if(!S.practice){grade(id,'fail');logErr(id,cl.t,gave?'(ไม่รู้)':v,cl.o);save()}S.redo.push(id)}
     let why='';
     if(cl.t==='s')why=`<p class="tfont" style="margin:4px 0">สะกดผิด — น้องพิมพ์ <span class="diff" style="font-size:22px">${diffHTML(norm(v),norm(o.w))}</span></p>`;
+    else if(cl.t==='v')why=`<p class="tfont" style="margin:4px 0">น้องพิมพ์: ${vf.map((x,i)=>norm(x.value)===norm(o.f[i])?esc(x.value)+' ✅':'<s>'+esc(x.value)+'</s> ❌').join(' – ')}</p>`;
     else if(cl.t==='c'){const x=W[cl.o];why=`<p class="tfont" style="margin:4px 0">สับสนกับอีกคำ ระวังนะ:</p><div class="pair"><div><span class="e">${P(o)}</span>${esc(o.w)}</div><div><span class="e">${P(x)}</span>${esc(x.w)}</div></div>`}
-    return fb('b',`คำตอบคือ <span class="tfont">(${o.t})</span><div class="word" style="font-size:36px">${sw(o)}</div>${why}<span class="tfont" style="font-weight:400">${redo?'จำตัวสะกดไว้ เดี๋ยวพรุ่งนี้มาเจออีก':'กลับไป Box 1 · ท้ายรอบจะให้พิมพ์อีกครั้ง'}</span>`,'tnext')}
+    return fb('b',`คำตอบคือ <span class="tfont">(${o.t})</span>${o.f?VBL(o):`<div class="word" style="font-size:36px">${sw(o)}</div>`}${why}<span class="tfont" style="font-weight:400">${redo?'จำตัวสะกดไว้ เดี๋ยวพรุ่งนี้มาเจออีก':'กลับไป Box 1 · ท้ายรอบจะให้พิมพ์อีกครั้ง'}</span>`,'tnext')}
   if(a==='tnext'){S.ti++;if(S.ti<S.type.length+S.redo.length)return R.type();return go('done')}
   if(a==='cgo'){view='chal';return chalRun()}
   if(a==='cskip'){document.getElementById('cfb').textContent='ข้าม: '+W[C.q[C.i%C.q.length]].w;return cNext()}
