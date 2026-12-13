@@ -496,7 +496,11 @@ R.learn=()=>{const id=S.nw[S.learn],o=W[id],re=S.learn>=S.nnew;if(st.nth&&o.cz&&
   const i=document.getElementById('lin'),b=document.getElementById('lnb');i.addEventListener('input',()=>{const ok=o.f?vbSplit(i.value).join(' ')===o.f.map(norm).join(' '):norm(i.value)===norm(o.w);b.disabled=!ok;if(ok)b.focus()});
   i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!b.disabled){e.preventDefault();act('lnext')}})};
 
-R.choose=()=>{const id=S.choose[S.ci],o=W[id];const seen=new Set([norm(o.w)]),pool=CATS.find(c=>c.id===o.cat).words.filter(x=>{const k=norm(W[x].w);if(seen.has(k))return false;seen.add(k);return true});
+R.choose=()=>{const id=S.choose[S.ci],o=W[id];if(o.f){S.lock=false;
+    app.innerHTML=`${topbar('2 · เติมกริยา',S.ci,S.choose.length)}<div class="card stage"><div class="sen">${SEN(o)}</div>
+    <input id="cin" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์กริยา" placeholder="type here">
+    <div class="row c" style="margin-top:8px"><button data-act="vgu" id="vgb">🤷 ไม่รู้</button><button class="pri" data-act="vsub" id="vsb">ส่งคำตอบ</button></div><div id="fb" class="fb" hidden></div></div>`;
+    const c=document.getElementById('cin');c.focus();c.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('vsub')}});return}const seen=new Set([norm(o.w)]),pool=CATS.find(c=>c.id===o.cat).words.filter(x=>{const k=norm(W[x].w);if(seen.has(k))return false;seen.add(k);return true});
   let opts;if(o.f){const fs=[...new Set(o.f)],oth=shuf(pool).map(x=>W[x].w).filter(w=>!fs.includes(w));const ws=[...new Set([...fs,...oth])].slice(0,4);opts=shuf(ws.map((w,i)=>norm(w)===norm(o.w)?id:'x'+i));opts.lab=x=>x===id?o.w:ws[+x.slice(1)]}else opts=shuf([id,...shuf(pool).slice(0,3)]);S.lock=false;
   app.innerHTML=`${topbar(o.cz?'2 · เลือกคำ':'2 · เลือกรูป',S.ci,S.choose.length)}<div class="card stage">${o.cz?`<div class="sen">${SEN(o)}</div>${TH(o)}`:`<div class="word">${sw(o)}</div>
   <button class="spk" data-act="say" data-w="${esc(o.w)}">${SPK} ฟังเสียง</button>`}
@@ -622,6 +626,11 @@ function act(a,el,gave){
     (S.miss=S.miss||{})[id]=k.value;return act('kback')}
   if(a==='knext'){if(S.learn<S.nw.length)return R.learn();if(!S.choose.length&&!S.type.length)return startSession();view=S.choose.length?'choose':'type';return R[view]()}
   if(a==='lnext'){S.learn++;if(S.learn<S.nw.length)return R.learn();view=S.choose.length?'choose':'type';return R[view]()}
+  if(a==='vsub'||a==='vgu'){if(S.lock)return;const id=S.choose[S.ci],o=W[id],c=document.getElementById('cin');if(a==='vsub'&&!c.value.trim())return c.focus();S.lock=true;c.readOnly=true;['vgb','vsb'].forEach(x=>document.getElementById(x).disabled=true);say(o.w);
+    if(a==='vsub'&&norm(c.value)===norm(o.w)){c.classList.add('good');return setTimeout(()=>act('cnext'),700)}
+    if(!S.choose.slice(S.ci+1).includes(id))S.choose.push(id);
+    const why=o.p==='V2'?'ประโยคอดีต (past simple) → ใช้ช่อง 2':'มี have/has/had หรือ be (perfect / passive) → ใช้ช่อง 3';
+    return fb('b',`คำตอบคือ <b>${esc(o.w)}</b> — ${why}<div class="tfont" style="margin-top:4px">${o.f.map(esc).join(' – ')}</div>`,'cnext')}
   if(a==='pick'){if(S.lock)return;S.lock=true;const id=S.choose[S.ci],ok=el.dataset.id===id;
     document.querySelectorAll('.opts button').forEach(b=>{if(b.dataset.id===id)b.classList.add('good');else if(b===el)b.classList.add('bad')});
     say(W[id].w);if(ok)return setTimeout(()=>act('cnext'),700);
