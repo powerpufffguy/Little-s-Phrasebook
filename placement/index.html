@@ -110,9 +110,44 @@ async function finish(){
   <div class="big">${lv?'ผ่านด่าน '+lv:'เริ่มด่าน 1'}</div>
   <p style="margin:0;color:var(--mute)">ครูจะใช้ผลนี้เลือกชุดคำศัพท์ให้</p><p id="sv" style="margin:0">กำลังส่งผล…</p></div>`;
   const sv=document.getElementById('sv');
-  for(let k=0;k<3;k++){try{await rpc('pt_submit',{p_name:S.name,p_class:'M6',p_data:data});sv.textContent='✓ ส่งผลให้ครูแล้ว';return}catch(e){await new Promise(r=>setTimeout(r,1500))}}
+  for(let k=0;k<3;k++){try{S.id=await rpc('pt_submit',{p_name:S.name,p_class:'M6',p_data:data});
+    sv.innerHTML='✓ ส่งผลให้ครูแล้ว<br><br><b>ยังไม่จบนะ! ต่อด้วยส่วนสุดท้าย: กริยา 3 ช่อง (ประมาณ 5 นาที)</b><br><button class="pri" id="vb" style="margin-top:10px">ไปต่อ</button>';
+    document.getElementById('vb').onclick=verbIntro;return}catch(e){await new Promise(r=>setTimeout(r,1500))}}
   sv.innerHTML='<span class="err">ส่งผลไม่สำเร็จ บอกครูนะ</span><br><button class="pri" id="rt" style="margin-top:10px">ลองส่งใหม่</button>';
   document.getElementById('rt').onclick=finish;
+}
+
+/* irregular verbs: type V2 + V3; 4 patterns */
+const VERBS=[['cut','ตัด','cut','cut'],['put','วาง','put','put'],['hit','ตี','hit','hit'],['let','ปล่อยให้','let','let'],['cost','มีราคา','cost','cost'],
+['buy','ซื้อ','bought','bought'],['keep','เก็บ','kept','kept'],['think','คิด','thought','thought'],['teach','สอน','taught','taught'],['leave','ออกจาก, ทิ้งไว้','left','left'],
+['come','มา','came','come'],['become','กลายเป็น','became','become'],['run','วิ่ง','ran','run'],
+['write','เขียน','wrote','written'],['go','ไป','went','gone|been'],['take','เอา, หยิบ','took','taken'],['speak','พูด','spoke','spoken'],['choose','เลือก','chose','chosen'],['begin','เริ่ม','began','begun'],['forget','ลืม','forgot','forgotten|forgot']];
+const VPASS=34; // 34/40 = 85%
+const norm=x=>x.trim().toLowerCase().replace(/\s+/g,' ');
+function verbIntro(){
+  $.innerHTML=`<h1>กริยา 3 ช่อง</h1><div class="card th stack"><p style="margin:0">ดูกริยาช่อง 1 แล้ว<b>พิมพ์ช่อง 2 และช่อง 3</b> เอง</p><p style="margin:0">ไม่รู้ช่องไหนให้เว้นว่างไว้ แล้วกด "ต่อไป" ได้เลย ไม่ต้องเดา</p><p style="margin:0;color:var(--mute)">ตัวอย่าง: eat → ate → eaten</p><button class="pri" id="vs">เริ่ม</button></div>`;
+  document.getElementById('vs').onclick=()=>{S.v={q:shuf(VERBS),i:0,score:0,miss:[],t0:Date.now()};verbAsk()};
+}
+function verbAsk(){
+  const V=S.v,w=V.q[V.i];
+  $.innerHTML=`<div class="meta th"><span>กริยา 3 ช่อง</span><span>ข้อ ${V.i+1} / ${V.q.length}</span></div><div class="bar"><i style="width:${Math.round(V.i/V.q.length*100)}%"></i></div>
+  <div class="card"><div class="pos th">${esc(w[1])}</div><div class="word">${esc(w[0])}</div>
+  <label for="v2" class="th">ช่อง 2</label><input id="v2" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <label for="v3" class="th">ช่อง 3</label><input id="v3" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div style="margin-top:16px"><button class="pri" id="nx">ต่อไป</button></div></div>`;
+  const a=document.getElementById('v2'),b=document.getElementById('v3');a.focus();
+  const next=()=>{const g2=norm(a.value),g3=norm(b.value),ok2=w[2].split('|').includes(g2),ok3=w[3].split('|').includes(g3);
+    V.score+=ok2+ok3;if(!ok2||!ok3)V.miss.push(w[0]+': '+(g2||'–')+'/'+(g3||'–'));
+    if(++V.i<V.q.length)verbAsk();else verbFinish()};
+  document.getElementById('nx').onclick=next;a.onkeydown=e=>{if(e.key==='Enter')b.focus()};b.onkeydown=e=>{if(e.key==='Enter')next()};
+}
+async function verbFinish(){
+  const V=S.v,res={score:V.score,max:VERBS.length*2,pass:V.score>=VPASS,miss:V.miss,secs:Math.round((Date.now()-V.t0)/1000)};
+  $.innerHTML=`<div class="card th stack" style="text-align:center"><p style="margin:0">เสร็จครบทุกส่วนแล้ว ${esc(S.name)}!</p><div class="big">${V.score}/${res.max}</div><p id="sv2" style="margin:0">กำลังส่งผล…</p></div>`;
+  const sv=document.getElementById('sv2');
+  for(let k=0;k<3;k++){try{await rpc('pt_add_verbs',{p_id:S.id,p_name:S.name,p_verbs:res});sv.textContent='✓ ส่งผลให้ครูแล้ว';return}catch(e){await new Promise(r=>setTimeout(r,1500))}}
+  sv.innerHTML='<span class="err">ส่งผลไม่สำเร็จ บอกครูนะ</span><br><button class="pri" id="rt2" style="margin-top:10px">ลองส่งใหม่</button>';
+  document.getElementById('rt2').onclick=verbFinish;
 }
 
 /* teacher view: #teacher */
@@ -124,9 +159,9 @@ async function teacher(){
     try{const rows=await rpc('pt_list',{p_key:k});if(!rows.length){out.textContent='ยังไม่มีผล (หรือรหัสผิด)';return}
       const latest={};rows.forEach(r=>{const n=r.name.toLowerCase();if(!latest[n])latest[n]=r});
       const list=Object.values(latest).sort((a,b)=>b.data.passed_band-a.data.passed_band||a.name.localeCompare(b.name));
-      out.innerHTML=`<div class="wrapx"><table><tr><th>ชื่อ</th><th>ผ่าน</th><th>คะแนนรายด่าน</th><th>เดาคำปลอม</th><th>เวลา</th></tr>${list.map(r=>{const d=r.data;
-        return `<tr><td><b>${esc(r.name)}</b></td><td><span class="tag">${d.passed_band?('ด่าน '+d.passed_band+' · '+esc(d.level)):'—'}</span></td><td>${d.bands.map(x=>`${x.band}: ${x.correct}/12`).join(' · ')}</td><td>${d.guesses?`<b class="err">${d.guesses}</b> (${esc(d.bands.flatMap(x=>x.fakes||[]).join(', '))})`:'0'}</td><td>${Math.round(d.secs/60)} น.</td></tr>`}).join('')}</table></div>
-        <p style="color:var(--mute);font-size:14px">แสดงผลล่าสุดของแต่ละคน · ผ่าน = ได้ ${PASS}/12 ขึ้นไปและเดาคำปลอมไม่เกิน ${MAXFAKE} คำ ติดต่อกันจากด่าน 1 · ทั้งหมด ${rows.length} ครั้ง</p>`}
+      out.innerHTML=`<div class="wrapx"><table><tr><th>ชื่อ</th><th>ผ่าน</th><th>คะแนนรายด่าน</th><th>เดาคำปลอม</th><th>กริยา 3 ช่อง</th><th>เวลา</th></tr>${list.map(r=>{const d=r.data;
+        return `<tr><td><b>${esc(r.name)}</b></td><td><span class="tag">${d.passed_band?('ด่าน '+d.passed_band+' · '+esc(d.level)):'—'}</span></td><td>${d.bands.map(x=>`${x.band}: ${x.correct}/12`).join(' · ')}</td><td>${d.guesses?`<b class="err">${d.guesses}</b> (${esc(d.bands.flatMap(x=>x.fakes||[]).join(', '))})`:'0'}</td><td>${d.verbs?`<b class="${d.verbs.pass?'':'err'}">${d.verbs.score}/${d.verbs.max}</b>${d.verbs.miss.length?'<br><span style="font-size:13px;color:var(--mute)">'+esc(d.verbs.miss.join(' · '))+'</span>':''}`:'—'}</td><td>${Math.round((d.secs+(d.verbs?d.verbs.secs:0))/60)} น.</td></tr>`}).join('')}</table></div>
+        <p style="color:var(--mute);font-size:14px">แสดงผลล่าสุดของแต่ละคน · ผ่าน = ได้ ${PASS}/12 ขึ้นไปและเดาคำปลอมไม่เกิน ${MAXFAKE} คำ ติดต่อกันจากด่าน 1 · กริยาผ่าน = ${VPASS}/40 ขึ้นไป (แดง = ควรฝึก) · ทั้งหมด ${rows.length} ครั้ง</p>`}
     catch(e){out.innerHTML='<span class="err">โหลดไม่สำเร็จ</span>'}};
   document.getElementById('ld').onclick=load;if(key)load();
 }
