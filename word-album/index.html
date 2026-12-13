@@ -378,7 +378,7 @@ const today=()=>dstr(new Date());
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({v:1,sync:'',name:'Little',th:0,words:{},active:'food',unlocked:['food'],streak:{n:0,last:''},day:{d:'',c:0,r:0,n:0},cap:30,dgoal:20,hi:0,tc:0,tw:0,sessions:0,goal:50,lv:0,pri:[],vb:false});
+const fresh=()=>({v:1,sync:'',name:'Little',th:0,words:{},active:'food',unlocked:['food'],streak:{n:0,last:''},day:{d:'',c:0,r:0,n:0},cap:30,dgoal:20,hi:0,tc:0,tw:0,sessions:0,goal:50,lv:0,pri:[],vb:false,nth:false});
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const RO=location.hash==='#teacher';
@@ -387,7 +387,7 @@ const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_T
 const DRE=/^\d{4}-\d\d-\d\d$/;
 function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='object'&&o.words)||{};
   Object.keys(ow).forEach(k=>{const w=ow[k];if(W[k]&&w&&typeof w.b==='number'){const x=Array.isArray(w.x)?w.x.filter(e=>e&&'scf'.includes(e.t)&&typeof e.v==='string'&&DRE.test(e.d)).slice(-5).map(e=>({t:e.t,v:e.v.slice(0,30),d:e.d,o:typeof e.o==='string'&&W[e.o]?e.o:undefined})):[];n.words[k]={b:Math.max(0,Math.min(5,w.b|0)),c:w.c|0,w:w.w|0,due:DRE.test(w.due)?w.due:today(),x}}});
-  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
+  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.nth=!!o.nth;n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
@@ -395,7 +395,7 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
-  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!(a.vb||b.vb);m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
+  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!(a.vb||b.vb);m.nth=!!b.nth;m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
   const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
@@ -496,13 +496,13 @@ R.learn=()=>{const id=S.nw[S.learn],o=W[id],re=S.learn>=S.nnew;
 
 R.choose=()=>{const id=S.choose[S.ci],o=W[id];const pool=CATS.find(c=>c.id===o.cat).words.filter(x=>x!==id);
   const opts=shuf([id,...shuf(pool).slice(0,3)]);S.lock=false;
-  app.innerHTML=`${topbar(o.cz?'2 · เลือกคำ':'2 · เลือกรูป',S.ci,S.choose.length)}<div class="card stage">${o.cz?`<div class="sen">${SEN(o)}</div><div class="th">(${o.t})</div>`:`<div class="word">${sw(o)}</div>
+  app.innerHTML=`${topbar(o.cz?'2 · เลือกคำ':'2 · เลือกรูป',S.ci,S.choose.length)}<div class="card stage">${o.cz?`<div class="sen">${SEN(o)}</div>${st.nth?'':`<div class="th">(${o.t})</div>`}`:`<div class="word">${sw(o)}</div>
   <button class="spk" data-act="say" data-w="${esc(o.w)}">${SPK} ฟังเสียง</button>`}
   <div class="opts">${opts.map(x=>`<button data-act="pick" data-id="${x}" class="${o.cz?'wd':''}" aria-label="ตัวเลือก">${o.cz?esc(W[x].w):P(W[x])}</button>`).join('')}</div><div id="fb" class="fb" hidden></div></div>`};
 
 R.type=()=>{const redo=S.ti>=S.type.length;const id=redo?S.redo[S.ti-S.type.length]:S.type[S.ti],o=W[id];S.free=!redo&&isLeech(id)?1:0;S.hint=S.free;S.tries=0;S.lock=false;S.maxh=S.free+(norm(o.w).length<=3?1:2);
   const total=S.type.length+S.redo.length;
-  app.innerHTML=`${topbar(S.practice?'💪 ฝึกเพิ่ม':redo?'3 · พิมพ์ตามอีกรอบ':'3 · พิมพ์คำ',S.ti,total)}<div class="card stage">${o.cz?`<div class="sen">${SEN(o)}</div><div class="th">(${o.t})</div>`:`<div class="pic sm">${P(o)}</div>`}
+  app.innerHTML=`${topbar(S.practice?'💪 ฝึกเพิ่ม':redo?'3 · พิมพ์ตามอีกรอบ':'3 · พิมพ์คำ',S.ti,total)}<div class="card stage">${o.cz?`<div class="sen">${SEN(o)}</div>${st.nth?'':`<div class="th">(${o.t})</div>`}`:`<div class="pic sm">${P(o)}</div>`}
   ${S.free?'<p class="tfont" style="margin:0">คำดื้อ: ให้ตัวแรกฟรี 💪</p>':''}${redo?`<p class="tfont">คำนี้เมื่อกี้พลาด ลองพิมพ์อีกครั้ง (${o.t})</p>`:''}
   <div class="slots" id="slots"></div>
   <input id="ans" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำภาษาอังกฤษ" placeholder="type here">
