@@ -391,13 +391,13 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
-  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,n:o.day.n|0,x:o.day.x|0};return n}
+  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,n:o.day.n|0,x:o.day.x|0,k:o.day.k|0};return n}
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
   m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!(a.vb||b.vb);m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
-  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0)}:(da.d>db.d?da:db);return m}
+  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
 const canSync=()=>SB_URL.startsWith('https://')&&SB_KEY.length>20&&st.sync;
 async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{}),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t&&t!=='null'?JSON.parse(t):null}
@@ -414,7 +414,7 @@ const ws=id=>st.words[id];
 const box=id=>ws(id)?ws(id).b:0;
 const mastered=()=>Object.keys(st.words).filter(id=>W[id]&&st.words[id].b>=5).length;
 const isLeech=id=>ws(id)&&ws(id).w>=3&&ws(id).b<=1;
-const dayo=()=>{if(!st.day||st.day.d!==today())st.day={d:today(),c:0,r:0,n:0};if(!st.cap)st.cap=30;return st.day};
+const dayo=()=>{if(!st.day||st.day.d!==today())st.day={d:today(),c:0,r:0,n:0,k:2};if(st.day.k!==2){if(st.lv||st.vb)st.day.n=Math.min(st.day.n,Object.keys(st.words).filter(id=>/^(m6|vb)-/.test(id)).length);st.day.k=2}if(!st.cap)st.cap=30;return st.day};
 const streakNow=()=>{const s=st.streak;return(s.last===today()||s.last===addDays(-1))?s.n:0};
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 let voice=null;
@@ -424,7 +424,7 @@ const say=w=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(
 const norm=s=>s.toLowerCase().replace(/[’'.!?]/g,'').trim().replace(/\s+/g,' ');
 const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
 const check=(id,input)=>{const v=norm(input),o=W[id],all=[o.w,...o.alts];if(all.some(x=>norm(x)===v))return'ok';if(v.length>=3&&o.w.length>=4&&lev(v,norm(o.w))<=1)return'almost';return'no'};
-function grade(id,r){const s=st.words[id]||(st.words[id]={b:0,c:0,w:0});
+function grade(id,r){if(!st.words[id])dayo().n++;const s=st.words[id]||(st.words[id]={b:0,c:0,w:0});
   if(r==='good'){s.b=Math.min(5,s.b+1);s.c++;st.tc++;dayo().c++}
   else if(r==='ok'){s.b=Math.max(1,s.b);s.c++;st.th=(st.th|0)+1}
   else{s.b=1;s.w++;st.tw++}
@@ -475,7 +475,7 @@ R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount
 function newCount(due){const bl=due.length,base=bl>30?0:bl>15?4:8;return Math.max(0,Math.min(base,(st.cap||30)-dayo().n))}
 function startSession(){const all=dueList(),due=all.slice(0,12);const nw=newList(newCount(all));
   if(!due.length&&!nw.length){const capped=dayo().n>=(st.cap||30);app.innerHTML=`<div class="card stage"><h2>${capped?'วันนี้เรียนคำใหม่ครบ '+st.cap+' คำแล้ว!':'ทบทวนครบหมดแล้ว!'}</h2><p class="tfont">${capped?'เก่งมาก พักให้สมองจำก่อน พรุ่งนี้มีคำใหม่อีก':'ยังไม่มีคำใหม่ให้เรียน'} ถ้ายังมีแรง ไปฝึกเพิ่มหรือเล่น Challenge ได้</p><div class="row c"><button data-act="home">กลับหน้าแรก</button><button data-act="prac">💪 ฝึกเพิ่ม</button><button class="pri" data-act="chal">Challenge</button></div></div>`;return}
-  dayo().n+=nw.length;save();
+  save();
   const lc=due.filter(isLeech),ch=shuf([...nw,...lc]);
   S={nw:[...nw,...lc],nnew:nw.length,learn:0,choose:ch,ci:0,type:shuf([...nw,...due]),ti:0,res:{},redo:[],hint:0,tries:0,lock:false};
   view=nw.length?'learn':(ch.length?'choose':'type');R[view]()}
