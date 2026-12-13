@@ -455,7 +455,7 @@ const AC=()=>VC().find(c=>c.id===st.active)||VC()[0];
 R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
   if(due.length>12&&!dy.x){dy.x=1;save()}
   const capDone=dy.n>=(st.cap||30)&&!due.length&&dy.r>0,RG=capDone?Math.min(dy.r,dy.x?5:4):(dy.x?5:4),done=dy.r>=RG;
-  app.innerHTML=`<section class="hero"><div class="card today"><div><h2>${done?'ภารกิจวันนี้เสร็จแล้ว! 🎉':'ภารกิจวันนี้: เล่น '+RG+' รอบ'}</h2>
+  app.innerHTML=`${!st.sync&&!RO?`<div class="card" style="margin-bottom:14px;border-color:var(--acc)"><h2 style="margin:0 0 6px">🔑 ใส่รหัสของน้องก่อน</h2><p class="note tfont" style="margin:0 0 8px">รหัสคือส่วนท้ายลิงก์ที่ครูส่งให้ (หลังเครื่องหมาย #) เช่น salma-xxxxxxxxxx ใส่ครั้งเดียว แล้วข้อมูลจะซิงค์ให้เอง</p><div class="row"><input id="jin" class="grow" placeholder="ชื่อ-รหัส" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="รหัสซิงค์" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)"><button class="pri" data-act="hjoin">เชื่อม</button></div><p id="jm" class="note tfont"></p></div>`:''}<section class="hero"><div class="card today"><div><h2>${done?'ภารกิจวันนี้เสร็จแล้ว! 🎉':'ภารกิจวันนี้: เล่น '+RG+' รอบ'}</h2>
   <div style="font-size:34px;letter-spacing:6px;line-height:1.2;margin:4px 0" aria-label="เล่นแล้ว ${dy.r} จาก ${RG} รอบ">${Array.from({length:Math.max(RG,dy.r)},(_,i)=>i<dy.r?'🟢':'⚪').join('')}</div>
   <p class="tfont" style="margin:0;font-weight:500">${done?'เก่งมาก! เล่นเพิ่มได้ถ้ายังมีแรง':'เหลืออีก '+(RG-dy.r)+' รอบ'+(dy.x?' (วันนี้คำทบทวนเยอะ เลยเพิ่มเป็น 5 รอบ)':'')} · รอบถัดไป: คำใหม่ ${nw.length} · ทบทวน ${Math.min(due.length,12)}</p>
   <p class="mute tfont" style="margin:2px 0 0">วันนี้ตอบถูก ${dy.c} ครั้ง${due.length>12?' · มีคำรอทบทวนค้าง '+due.length+' คำ (คำใหม่จะลดลงจนกว่าจะเคลียร์)':''}</p></div>
@@ -596,7 +596,7 @@ function act(a,el,gave){
   if(a==='tnew'){const nm=document.getElementById('nname').value.trim().slice(0,30),m=document.getElementById('nmsg');if(!nm){m.textContent='ใส่ชื่อก่อน';return}
     const code=newCode(nm),d=fresh();d.name=nm;d.sync=code;d.lv=+(document.getElementById('nlv')||{}).value||0;d.vb=!!(document.getElementById('nvb')||{}).checked;m.textContent='กำลังสร้าง…';
     return rpc('wa_put',{p_code:code,p_data:d}).then(()=>{const link=location.origin+location.pathname+'#'+code;m.innerHTML=`รหัส: <b>${esc(code)}</b><br>ลิงก์สำหรับ ${esc(nm)}: <b>${esc(link)}</b>`;try{navigator.clipboard.writeText(link)}catch(e){}document.getElementById('tcode').value=code},()=>{m.textContent='สร้างไม่สำเร็จ ลองใหม่'})}
-  if(a==='sjoin'||a==='hjoin'){const inp=document.getElementById(a==='sjoin'?'sin':'jin'),msg=document.getElementById(a==='sjoin'?'sym':'jm'),v=inp.value.trim().toLowerCase();if(!CODE_RE.test(v)){msg.textContent='รหัสไม่ถูกต้อง';return}st.sync=v;save(true);msg.textContent='กำลังเชื่อม…';return doSync().then(()=>{go(a==='sjoin'?'set':'home')})}
+  if(a==='sjoin'||a==='hjoin'){const inp=document.getElementById(a==='sjoin'?'sin':'jin'),msg=document.getElementById(a==='sjoin'?'sym':'jm'),v=inp.value.trim().toLowerCase();if(!CODE_RE.test(v)){msg.textContent='รหัสไม่ถูกต้อง';return}st.sync=v;save(true);msg.textContent='กำลังเชื่อม…';return doSync().then(()=>{setManifest();go(a==='sjoin'?'set':'home')})}
   if(a==='snow')return doSync();
   if(a==='soff'){st.sync='';save(true);return R.set()}
   if(a==='scopy'){try{navigator.clipboard.writeText(st.sync).then(()=>{document.getElementById('sym').textContent='คัดลอกแล้ว'},()=>{})}catch(e){}return}
@@ -639,7 +639,10 @@ function act(a,el,gave){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b)});
 {const h=location.hash.slice(1).toLowerCase();if(!RO&&CODE_RE.test(h)&&st.sync!==h){if(st.sync)st=fresh();st.sync=h;save(true)}}
-if(RO){st=fresh();go('teach')}else{checkUnlock();go('home')}
+function setManifest(){try{if(RO||!st.sync)return;const base=location.origin+location.pathname.replace(/[^/]*$/,''),m={name:(st.name||'Little')+"'s Word Album",short_name:'Word Album',start_url:location.origin+location.pathname+'#'+st.sync,scope:base,display:'standalone',background_color:'#ffe9a8',theme_color:'#ffe9a8',icons:[{src:base+'icon-192.png',sizes:'192x192',type:'image/png'},{src:base+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+  const l=document.querySelector('link[rel=manifest]');if(l)l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));
+  if(!location.hash)history.replaceState(null,'',location.pathname+'#'+st.sync)}catch(e){}}
+if(RO){st=fresh();go('teach')}else{checkUnlock();go('home');setManifest()}
 doSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')doSync()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
