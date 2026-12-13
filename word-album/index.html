@@ -487,13 +487,13 @@ function startPractice(){const seen=ORDER.filter(id=>ws(id));
   S={nw:[],learn:0,choose:[],ci:0,type:pick,ti:0,res:{},redo:[],hint:0,tries:0,lock:false,practice:true};view='type';R.type()}
 function topbar(label,i,n){return`<div class="top"><span class="step tfont">${label}</span><div class="bar"><i style="width:${n?i/n*100:0}%"></i></div><button data-act="home" aria-label="ออก" style="min-height:40px;padding:4px 12px">✕</button></div>`}
 
-R.learn=()=>{const id=S.nw[S.learn],o=W[id],re=S.learn>=S.nnew;if(st.nth&&o.cz&&!o.f&&!re&&!(S.pre&&S.pre.has(id)))return act('know');const miss=S.miss&&S.miss[id];
+R.learn=()=>{const id=S.nw[S.learn],o=W[id],re=S.learn>=S.nnew;if(st.nth&&o.cz&&!re&&!(S.pre&&S.pre.has(id)))return act('know');const miss=S.miss&&S.miss[id];
   app.innerHTML=`${topbar(re?'🔁 สอนใหม่ (คำดื้อ)':'1 · คำใหม่',S.learn,S.nw.length)}<div class="card stage">${o.cz?'':`<div class="pic sm">${P(o)}</div>`}<div class="word">${sw(o)}</div><div class="th">${o.t}${o.cz?' · '+esc(o.p):''}</div>${o.f?`<div class="sen tfont">${o.f.map((v,i)=>i===+o.p[1]-1?`<b style="color:#f5741f">${esc(v)}</b>`:esc(v)).join(' – ')}</div>`:''}${o.cz?`<div class="sen">${SEN(o,true)}</div>`:''}
-  <button class="spk" data-act="say" data-w="${esc(o.w)}">${SPK} ฟังเสียง</button>${miss?`<p class="tfont" style="margin:4px 0">เมื่อกี้น้องพิมพ์ <span class="diff" style="font-size:22px">${diffHTML(norm(miss),norm(o.w))}</span></p>`:''}
-  <p class="mute tfont" style="margin:4px 0">พูดตามดัง ๆ แล้วพิมพ์ตาม 1 ครั้ง</p>
-  <input id="lin" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="พิมพ์ตาม" placeholder="${esc(o.w)}">
+  <button class="spk" data-act="say" data-w="${esc(o.w)}">${SPK} ฟังเสียง</button>${miss?`<p class="tfont" style="margin:4px 0">เมื่อกี้น้องพิมพ์ <span class="diff" style="font-size:22px">${o.f?esc(miss):diffHTML(norm(miss),norm(o.w))}</span></p>`:''}
+  <p class="mute tfont" style="margin:4px 0">พูดตามดัง ๆ แล้วพิมพ์ตาม 1 ครั้ง${o.f?' (ครบ 3 ช่อง เว้นวรรคคั่น)':''}</p>
+  <input id="lin" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="พิมพ์ตาม" placeholder="${esc(o.f?o.f.join(' '):o.w)}">
   <div class="row c" style="margin-top:8px"><button class="pri" data-act="lnext" id="lnb" disabled style="min-width:200px">ต่อไป</button></div></div>`;say(o.w);
-  const i=document.getElementById('lin'),b=document.getElementById('lnb');i.addEventListener('input',()=>{const ok=norm(i.value)===norm(o.w);b.disabled=!ok;if(ok)b.focus()});
+  const i=document.getElementById('lin'),b=document.getElementById('lnb');i.addEventListener('input',()=>{const ok=o.f?vbSplit(i.value).join(' ')===o.f.map(norm).join(' '):norm(i.value)===norm(o.w);b.disabled=!ok;if(ok)b.focus()});
   i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!b.disabled){e.preventDefault();act('lnext')}})};
 
 R.choose=()=>{const id=S.choose[S.ci],o=W[id];const seen=new Set([norm(o.w)]),pool=CATS.find(c=>c.id===o.cat).words.filter(x=>{const k=norm(W[x].w);if(seen.has(k))return false;seen.add(k);return true});
@@ -510,6 +510,7 @@ R.type=()=>{const redo=S.ti>=S.type.length;const id=redo?S.redo[S.ti-S.type.leng
   <input id="ans" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำภาษาอังกฤษ" placeholder="type here">`}
   <div class="row c" style="margin-top:8px"><button data-act="giveup" id="gub">🤷 ไม่รู้</button><button data-act="hint" id="hintb" ${o.f?'hidden':''}>💡 ใบ้ (<span id="hl">${S.maxh-S.hint}</span>)</button><button class="pri" data-act="submit" id="subb">ส่งคำตอบ</button></div>
   <div id="fb" class="fb" hidden></div></div>`;slots(o.w,S.hint);if(o.f){const fs=[0,1,2].map(i=>document.getElementById('vf'+i));fs[0].focus();fs.forEach((x,i)=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i<2&&!fs[i+1].value.trim())fs[i+1].focus();else act('submit')}}))}else{const a=document.getElementById('ans');a.focus();a.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('submit')}})}};
+const VF3=()=>`<div class="row c" style="gap:6px;flex-wrap:nowrap;width:100%;max-width:440px">${['V1','V2','V3'].map((l,i)=>`<input id="vf${i}" class="ans" style="font-size:20px;padding:8px 4px;min-width:0" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="${i<2?'next':'done'}" aria-label="${l}" placeholder="${l}">`).join('')}</div>`,vfBind=(done)=>{const fs=[0,1,2].map(i=>document.getElementById('vf'+i));fs[0].focus();fs.forEach((x,i)=>x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i<2&&!fs[i+1].value.trim())fs[i+1].focus();else done()}}));return fs},vbSplit=v=>norm(v).split(/[\s,–\-\/]+/).filter(Boolean);
 const VBL=o=>`<div class="sen tfont" style="font-weight:800">${o.f.map(esc).join(' – ')}</div>`;
 const vbCheck=(o,vals)=>{const st3=vals.map((x,i)=>{const v=norm(x),w=norm(o.f[i]);return v===w?'ok':(v.length>=3&&w.length>=4&&lev(v,w)<=1)?'almost':'no'});return st3.every(x=>x==='ok')?'ok':st3.every(x=>x!=='no')?'almost':'no'};
 function slots(w,k){if(!document.getElementById('slots'))return;document.getElementById('slots').innerHTML=[...w].map((ch,i)=>ch===' '?'<span class="gap"></span>':`<span>${i<k?esc(ch):''}</span>`).join('')}
@@ -610,13 +611,13 @@ function act(a,el,gave){
   if(a==='cat'){st.active=el.dataset.c;save();return go('home')}
   if(a==='chal'||a==='sum'||a==='set')return go(a);
   if(a==='know'){const id=S.nw[S.learn],o=W[id];S.lock=false;
-    app.innerHTML=`${topbar('1 · ลองก่อน รู้คำนี้ไหม?',S.learn,S.nw.length)}<div class="card stage"><div class="sen">${SEN(o)}</div>
-    <input id="kin" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำ" placeholder="type here">
+    app.innerHTML=`${topbar('1 · ลองก่อน รู้คำนี้ไหม?',S.learn,S.nw.length)}<div class="card stage">${o.f?`<div class="word">${esc(o.f[0])}</div><p class="tfont" style="margin:0">พิมพ์ 3 ช่อง</p>${VF3()}`:`<div class="sen">${SEN(o)}</div>`}
+    <input id="kin" ${o.f?'type="hidden"':'class="ans"'} autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำ" placeholder="type here">
     <div class="row c" style="margin-top:8px"><button data-act="kback" id="kbb">🤷 ไม่รู้ ดูคำ</button><button class="pri" data-act="ksub" id="ksb">ส่งคำตอบ</button></div><div id="fb" class="fb" hidden></div></div>`;
-    const k=document.getElementById('kin');k.focus();k.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('ksub')}});return}
+    if(o.f){vfBind(()=>act('ksub'));return}const k=document.getElementById('kin');k.focus();k.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('ksub')}});return}
   if(a==='kback'){(S.pre=S.pre||new Set()).add(S.nw[S.learn]);return R.learn()}
-  if(a==='ksub'){if(S.lock)return;const id=S.nw[S.learn],o=W[id],k=document.getElementById('kin');if(!k.value.trim())return k.focus();S.lock=true;k.readOnly=true;['kbb','ksb'].forEach(x=>document.getElementById(x).disabled=true);say(o.w);
-    if(check(id,k.value)==='ok'){st.words[id]={b:3,c:1,w:0,due:addDays(INT[3])};save();S.choose=S.choose.filter(x=>x!==id);S.type=S.type.filter(x=>x!==id);S.nw.splice(S.learn,1);S.nnew--;
+  if(a==='ksub'){if(S.lock)return;const id=S.nw[S.learn],o=W[id],k=document.getElementById('kin'),vf=o.f?[0,1,2].map(i=>document.getElementById('vf'+i)):null;if(vf){const e=vf.find(x=>!x.value.trim());if(e)return e.focus();k.value=vf.map(x=>x.value.trim()).join(' – ')}if(!k.value.trim())return k.focus();S.lock=true;k.readOnly=true;if(vf)vf.forEach(x=>x.readOnly=true);['kbb','ksb'].forEach(x=>document.getElementById(x).disabled=true);say(o.f?o.f.join(', '):o.w);
+    if(vf?vbCheck(o,vf.map(x=>x.value))==='ok':check(id,k.value)==='ok'){const ids=o.f?CATS.find(c=>c.id===o.cat).words.filter(x=>W[x].f&&W[x].f[0]===o.f[0]):[id];ids.forEach(x=>{if(!st.words[x])st.words[x]={b:3,c:1,w:0,due:addDays(INT[3])};S.choose=S.choose.filter(y=>y!==x);S.type=S.type.filter(y=>y!==x);const j=S.nw.indexOf(x);if(j>=0){S.nw.splice(j,1);S.nnew--;if(j<S.learn)S.learn--}});save();
       return fb('g','เก่ง! ข้ามคำนี้ไปก่อน จะกลับมาถามอีกใน 7 วัน (ไม่นับโควตาคำใหม่)','knext')}
     (S.miss=S.miss||{})[id]=k.value;return act('kback')}
   if(a==='knext'){if(S.learn<S.nw.length)return R.learn();if(!S.choose.length&&!S.type.length)return startSession();view=S.choose.length?'choose':'type';return R[view]()}
