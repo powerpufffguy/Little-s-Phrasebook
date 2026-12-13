@@ -610,7 +610,7 @@ function act(a,el,gave){
   if(a==='cat'){st.active=el.dataset.c;save();return go('home')}
   if(a==='chal'||a==='sum'||a==='set')return go(a);
   if(a==='know'){const id=S.nw[S.learn],o=W[id];S.lock=false;
-    app.innerHTML=`${topbar('1 · ลองก่อน รู้คำนี้ไหม?',S.learn,S.nw.length)}<div class="card stage"><div class="sen">${SEN(o)}</div><div class="th">(${esc(o.t)})</div><p class="mute tfont" style="margin:4px 0">ถ้ารู้ พิมพ์เลย ถูกแล้วข้ามได้ (ถามอีกใน 7 วัน) · ถ้าไม่รู้ กดดูคำ</p>
+    app.innerHTML=`${topbar('1 · ลองก่อน รู้คำนี้ไหม?',S.learn,S.nw.length)}<div class="card stage"><div class="sen">${SEN(o)}</div>
     <input id="kin" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำ" placeholder="type here">
     <div class="row c" style="margin-top:8px"><button data-act="kback" id="kbb">🤷 ไม่รู้ ดูคำ</button><button class="pri" data-act="ksub" id="ksb">ส่งคำตอบ</button></div><div id="fb" class="fb" hidden></div></div>`;
     const k=document.getElementById('kin');k.focus();k.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('ksub')}});return}
