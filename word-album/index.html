@@ -401,7 +401,7 @@ const today=()=>dstr(new Date());
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['food'],streak:{n:0,last:''},day:{d:'',c:0,r:0,n:0},cap:30,ap:false,dgoal:20,hi:0,tc:0,tw:0,sessions:0,goal:50,lv:0,pri:[],vb:false,nth:false,start:'',coin:0,cz:null,czt:0,cb:0,wk:{k:'',c:0,n:0},lw:{k:'',m:0},rk:0});
+const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['food'],streak:{n:0,last:''},day:{d:'',c:0,r:0,n:0},cap:30,ap:true,dgoal:20,hi:0,tc:0,tw:0,sessions:0,goal:50,lv:0,pri:[],vb:false,nth:false,start:'',coin:0,cz:null,czt:0,cb:0,wk:{k:'',c:0,n:0},lw:{k:'',m:0},rk:0});
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
