@@ -369,6 +369,7 @@ const VB=[["AAA","cut","cut","cut","ตัด","Yesterday I ___ my finger with a
 [['AAA','กริยา AAA','cut-cut-cut'],['ABB','กริยา ABB','buy-bought-bought'],['ABA','กริยา ABA','come-came-come'],['ABC','กริยา ABC','go-went-gone']].forEach(([g,n,th])=>CATS.push({id:'vb-'+g.toLowerCase(),name:n,th:th,cz:true,vb:g,words:[]}));
 VB.forEach(([g,v1,v2,v3,th,s2,s3])=>{const c=CATS.find(x=>x.vb===g);[[2,v2,s2],[3,v3,s3]].forEach(([k,w,se])=>{const id=c.id+':'+v1+':'+k;W[id]={id,w,e:'🔁',t:v1+' → ช่อง '+k+' ('+th+')',p:'V'+k,s:se,alts:[],cat:c.id,cz:true,f:[v1,v2,v3],th};ORDER.push(id);c.words.push(id)})});
 const LADDER={2:1,3:3,4:5,5:7,6:9,7:11};
+const VCA=()=>{const ids=new Set(VC().map(c=>c.id));return CATS.filter(c=>ids.has(c.id)||c.words.some(id=>st.words[id]))};
 const VC=()=>(st.lv?CATS.filter(c=>c.m6&&c.m6>=(LADDER[st.lv]||1)):CATS.filter(c=>!c.m6&&!c.vb)).concat(st.vb?CATS.filter(c=>c.vb):[]);
 const TH=o=>{const t=o.f?'':(st.nth?'':o.t);return t?`<div class="th">(${esc(t)})</div>`:''};
 const VW=()=>VC().flatMap(c=>c.words);
@@ -474,7 +475,7 @@ R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount
   <div class="big-n" aria-label="streak">🔥${streakNow()}</div></div>
   <button class="pri" data-act="start" style="font-size:22px;min-height:64px">${playedToday?'เล่นอีกรอบ':'เริ่มเล่น'}</button></section>
   <h2>สมุดสะสม</h2>${SBL}<p class="mute tfont">${st.vb?'คำใหม่มาจากชุดคำ + ชุดกริยา 3 ช่อง สลับกัน · ':''}${st.lv?'เรียนทีละชุด ชุดถัดไปจะเปิดเมื่อเรียนชุดนี้ครบ':'คำใหม่มาจาก 2 หมวดที่ 📖 เปิดอยู่ สลับกันไป'} · แตะหมวดเพื่อดูสติกเกอร์</p>
-  <div class="pages">${VC().map(c=>{const lock=!st.unlocked.includes(c.id),m=c.words.filter(id=>box(id)>=5).length,seen=c.words.filter(id=>ws(id)).length;
+  <div class="pages">${VCA().map(c=>{const lock=!st.unlocked.includes(c.id),m=c.words.filter(id=>box(id)>=5).length,seen=c.words.filter(id=>ws(id)).length;
     const lr=LR.includes(c.id);return`<button class="page ${lr?'on':''} ${lock?'lock':''}" data-act="cat" data-c="${c.id}" ${lock?'disabled':''}>
     <span class="em">${c.cz?'📝 Aa':c.words.slice(0,5).map(id=>W[id].e).join('')}</span><h3>${c.name} <span class="th" style="font-size:16px">${c.th}</span></h3>
     ${SB(c.words)}<span class="mute tfont">${lock?'ล็อกอยู่ — จะเปิดเมื่อเรียนหมวดก่อนหน้าครบ':`${lr?'📖 กำลังเรียน · ':''}จำได้จริง ${m}/${c.words.length} · เคยเห็น ${seen}`}</span></button>`}).join('')}</div>
@@ -565,7 +566,7 @@ R.sum=()=>{const tot=st.tc+(st.th|0)+st.tw,acc=tot?Math.round(st.tc/tot*100):0,b
   <div class="stat"><div class="n">⏱${st.hi}</div><div class="l">Challenge สูงสุด</div></div></div>
   <h3 style="margin:8px 0 4px">กล่อง Leitner</h3><div class="catrow" style="grid-template-columns:repeat(5,minmax(0,1fr));text-align:center">${bx.map((n,i)=>`<span class="stat" style="padding:6px"><b style="font-size:22px">${n}</b><br><span class="note">Box ${i+1}<br>${['ทุกวัน','ทุก 3 วัน','ทุกสัปดาห์','ทุก 2 สัปดาห์','จำได้จริง'][i]}</span></span>`).join('')}</div>
   ${lee.length?`<h3 style="margin:14px 0 4px">🧱 คำดื้อ (ผิด 3+ ครั้ง) — ควรสอนในคาบ</h3><p class="tfont">${lee.map(id=>P(W[id]).startsWith('<')?esc(W[id].w):W[id].e+' '+esc(W[id].w)).join(' · ')}</p>`:''}
-  <h3 style="margin:8px 0 4px">ความคืบหน้าแต่ละหมวด (จำได้จริง)</h3>${VC().map(c=>{const m=c.words.filter(id=>box(id)>=5).length;return`<div class="catrow"><span>${c.name}</span>${SB(c.words)}<span>${m}/${c.words.length}</span></div>`}).join('')}
+  <h3 style="margin:8px 0 4px">ความคืบหน้าแต่ละหมวด (จำได้จริง)</h3>${VCA().map(c=>{const m=c.words.filter(id=>box(id)>=5).length;return`<div class="catrow"><span>${c.name}</span>${SB(c.words)}<span>${m}/${c.words.length}</span></div>`}).join('')}
   <h3 style="margin:14px 0 4px">คำที่พลาดบ่อย</h3>${miss.length?`<ul class="list">${miss.map(id=>`<li><span class="e">${P(W[id])}</span><span><b>${esc(W[id].w)}</b> <span class="tfont mute">${W[id].t}</span></span><span class="mute">พลาด ${ws(id).w}</span></li>`).join('')}</ul>`:'<p class="mute tfont">ยังไม่มี</p>'}
   <div class="row c" style="margin-top:16px"><button data-act="home">กลับหน้าแรก</button></div></div>`};
 
