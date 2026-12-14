@@ -41,6 +41,17 @@ header h1{margin:0;font-size:clamp(24px,6vw,34px);line-height:1.05;font-weight:8
 .chip{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px;white-space:nowrap}
 .chip b{color:var(--acc)}
 main{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+main.wide{max-width:none}
+.tw{overflow-x:auto;margin-top:12px;border:2px solid var(--ink);border-radius:16px;background:var(--card)}
+.tt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.tt th,.tt td{padding:6px 10px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+.tt th:first-child,.tt td:first-child{position:sticky;left:0;background:var(--card);text-align:left;color:var(--mute);border-right:1px solid var(--line);z-index:1}
+.tt tr.sec td{background:var(--bg);color:var(--ink);font-weight:800}
+.tt th button{font:inherit;font-weight:800;background:none;border:0;box-shadow:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:0}
+.tt .ed button{padding:2px 8px;font-size:13px;min-height:0;box-shadow:none;border-width:1.5px}
+.tt .mw{white-space:normal;min-width:100px;font-size:13px}
+.tp{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:700}
+.tp.g{background:#1fa37a33;color:var(--ok)}.tp.y{background:#ffb02033}.tp.r{background:#ff5a5f33;color:var(--acc)}
 .card{background:var(--card);border:2px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--sh);padding:clamp(16px,4vw,28px)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row.end{justify-content:flex-end}.row.c{justify-content:center}
@@ -388,7 +399,7 @@ const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_T
 const DRE=/^\d{4}-\d\d-\d\d$/;
 function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='object'&&o.words)||{};
   Object.keys(ow).forEach(k=>{const w=ow[k];if(W[k]&&w&&typeof w.b==='number'){const x=Array.isArray(w.x)?w.x.filter(e=>e&&'scf'.includes(e.t)&&typeof e.v==='string'&&DRE.test(e.d)).slice(-5).map(e=>({t:e.t,v:e.v.slice(0,30),d:e.d,o:typeof e.o==='string'&&W[e.o]?e.o:undefined})):[];n.words[k]={b:Math.max(0,Math.min(5,w.b|0)),c:w.c|0,w:w.w|0,due:DRE.test(w.due)?w.due:today(),x}}});
-  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.nth=!!o.nth;n.pt={p:(o.pt&&o.pt.p)|0,f:(o.pt&&o.pt.f)|0};n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
+  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.nth=!!o.nth;n.cap=(o.cap|0)?Math.max(10,Math.min(80,o.cap|0)):30;n.pt={p:(o.pt&&o.pt.p)|0,f:(o.pt&&o.pt.f)|0};n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
@@ -396,7 +407,7 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
-  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!(a.vb||b.vb);m.nth=!!b.nth;m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
+  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!(a.vb||b.vb);m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
   const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
@@ -576,13 +587,43 @@ R.set=()=>{app.innerHTML=`<div class="card"><h2>ตั้งค่า</h2>
 
 let TC='';try{TC=localStorage.getItem('wa-teacher-code')||''}catch(e){}
 const LV=['ยังไม่เจอ','Box 1','Box 2','Box 3','Box 4','Box 5 จำได้จริง ✅'],ET={s:'สะกดผิด',c:'สับสนกับคำอื่น',f:'จำไม่ได้'};
-R.teach=(auto=true)=>{chips.innerHTML='<span class="chip">👀 โหมดครู · ดูอย่างเดียว</span>';
-  app.innerHTML=`<div class="card"><h2>ดูความคืบหน้าของนักเรียน</h2><p class="note tfont">ใส่รหัสซิงค์ของน้อง หน้านี้ดูได้อย่างเดียว ไม่บันทึกและไม่แก้ข้อมูลของน้อง</p>
+let TPIN='',TALL=null,TAMSG='';try{TPIN=localStorage.getItem('wa-teacher-pin')||''}catch(e){}
+function stuRow(x){const o=st;st=clean(x.data);try{const d=st.day||{},tot=st.tc+(st.th|0)+st.tw,bx=[1,2,3,4,5].map(b=>ORDER.filter(id=>ws(id)&&ws(id).b===b).length);
+  return{code:x.code,name:(st.name&&!(st.name==='Little'&&!/^little-/.test(x.code)))?st.name:x.code.split('-')[0].replace(/^./,c=>c.toUpperCase()),lv:st.lv|0,nth:!!st.nth,cap:st.cap||30,pt:st.pt||{p:0,f:0},last:d.d||st.streak.last||'',dn:d.d===today()?d.n|0:null,db:d.d===today()?d.b|0:0,
+   st:streakNow(),ses:st.sessions|0,acc:tot?Math.round(st.tc/tot*100):null,seen:ORDER.filter(id=>ws(id)).length,bx,lee:ORDER.filter(isLeech).length,hi:st.hi|0,
+   miss:ORDER.filter(id=>ws(id)&&ws(id).w>0).sort((a,b)=>ws(b).w-ws(a).w).slice(0,3).map(id=>W[id]?W[id].w:id)}}finally{st=o}}
+async function teachAll(){const pi=document.getElementById('tpin');if(pi)TPIN=pi.value.trim();if(!TPIN){TAMSG='ใส่รหัสครูก่อน';return R.teach(false)}
+  TAMSG='กำลังโหลด…';R.teach(false);
+  try{const r=await rpc('wa_t_list',{p_pin:TPIN});try{localStorage.setItem('wa-teacher-pin',TPIN)}catch(e){}
+    TALL=(r||[]).map(stuRow).sort((a,b)=>a.lv-b.lv||a.name.localeCompare(b.name));const d=new Date();TAMSG='อัปเดต '+pad(d.getHours())+':'+pad(d.getMinutes())}
+  catch(e){TALL=null;TAMSG=/HTTP 4/.test(e.message)?'รหัสครูไม่ถูกต้อง':'โหลดไม่สำเร็จ ลองใหม่'}
+  R.teach(false)}
+async function teachSet(code,patch){TAMSG='กำลังบันทึก…';R.teach(false);
+  try{await rpc('wa_t_set',{p_pin:TPIN,p_code:code,p_patch:patch});await teachAll()}catch(e){TAMSG='บันทึกไม่สำเร็จ';R.teach(false)}}
+function teachTable(){if(!TALL)return'';const S=TALL,Z='<span class="mute">–</span>',v=x=>x?x:Z,td=a=>`<td>${a}</td>`;
+  const ago=s=>{if(!s)return'<span class="tp r">ยังไม่เคย</span>';const n=Math.round((new Date(today())-new Date(s))/864e5);return n<=0?'วันนี้':n===1?'เมื่อวาน':n>2?`<span class="tp r">${n} วันก่อน</span>`:n+' วันก่อน'};
+  const sec=l=>`<tr class="sec"><td colspan="${S.length+1}">${l}</td></tr>`,row=(l,f)=>'<tr><td>'+l+'</td>'+S.map(f).join('')+'</tr>';
+  let h='<thead><tr><th>นักเรียน</th>'+S.map(s=>`<th><button data-act="topen" data-c="${esc(s.code)}">${esc(s.name)}</button></th>`).join('')+'</tr></thead><tbody>';
+  h+=sec('ตั้งค่า');h+=row('ด่าน',s=>td(s.lv));h+=row('ปิดคำแปลไทย',s=>td(s.nth?'✓':Z));
+  h+=row('ผ่านหน้าทดสอบ',s=>{if(!s.nth)return td(Z);const t=s.pt.p+s.pt.f;if(!t)return td('<span class="mute">รอข้อมูล</span>');const p=Math.round(s.pt.p/t*100);return td(`<span class="tp ${t>=10&&p>60?'g':t>=10&&p<30?'y':''}">${p}%</span> <span class="mute">${s.pt.p}/${t}</span>`)});
+  h+=row('โควตา/วัน',s=>td(s.cap));
+  h+=sec('วันนี้');h+=row('เล่นล่าสุด',s=>td(ago(s.last)));h+=row('คำใหม่ / โควตา',s=>td(s.dn==null?Z:s.dn+' / '+s.cap));h+=row('วงทอง',s=>td(s.db?'+'+s.db:Z));
+  h+=sec('ผลสะสม');h+=row('จำได้จริง (Box 5)',s=>td(s.bx[4]));h+=row('คำที่เคยเรียน',s=>td(v(s.seen)));h+=row('วันติดกัน',s=>td(v(s.st)));h+=row('รอบที่เล่น',s=>td(v(s.ses)));
+  h+=row('ตอบถูก',s=>td(s.acc==null?Z:s.acc+'%'));h+=row('คำติดขัด 🧱',s=>td(v(s.lee)));h+=row('Challenge สูงสุด',s=>td(v(s.hi)));
+  h+=sec('กล่อง Leitner');['Box 1 · ทุกวัน','Box 2 · ทุก 3 วัน','Box 3 · ทุกสัปดาห์','Box 4 · ทุก 2 สัปดาห์','Box 5 · จำได้จริง'].forEach((l,i)=>{h+=row(l,s=>td(v(s.bx[i])))});
+  h+=sec('คำที่พลาดบ่อย');h+=row('3 อันดับแรก',s=>`<td class="mw">${s.miss.length?s.miss.map(esc).join(', '):Z}</td>`);
+  h+=sec('แก้ไข');
+  h+=row('ด่าน',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="lv" data-v="${s.lv-1}" aria-label="ลดด่าน">−</button> <button data-act="tset" data-c="${esc(s.code)}" data-k="lv" data-v="${s.lv+1}" aria-label="เพิ่มด่าน">+</button></td>`);
+  h+=row('คำแปลไทย',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="nth" data-v="${s.nth?0:1}">${s.nth?'เปิดไทย':'ปิดไทย'}</button></td>`);
+  h+=row('โควตา',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="cap" data-v="${s.cap-10}" aria-label="ลดโควตา">−10</button> <button data-act="tset" data-c="${esc(s.code)}" data-k="cap" data-v="${s.cap+10}" aria-label="เพิ่มโควตา">+10</button></td>`);
+  return`<div class="tw"><table class="tt">${h}</tbody></table></div><p class="note tfont">เขียว = ผ่านทดสอบ &gt;60% (≥10 ข้อ) ควรเลื่อนด่าน · เหลือง = &lt;30% ด่านพอดี · แดง = ไม่ได้เล่นเกิน 2 วัน · กดชื่อเพื่อดูละเอียด</p>`}
+R.teach=(auto=true)=>{app.classList.add('wide');chips.innerHTML='<span class="chip">👀 โหมดครู · ดูอย่างเดียว</span>';
+  app.innerHTML=`<div class="card" style="margin-bottom:16px"><h2>📊 ภาพรวมนักเรียนทุกคน</h2><div class="row" style="margin-top:10px"><input id="tpin" type="password" value="${esc(TPIN)}" placeholder="รหัสครู" autocomplete="current-password" aria-label="รหัสครู" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg);width:160px"><button class="pri" data-act="tall">${TALL?'รีเฟรช':'โหลด'}</button><span class="note tfont">${esc(TAMSG)}</span></div>${teachTable()}</div><div class="card" style="max-width:760px;margin:0 auto"><h2>ดูความคืบหน้าของนักเรียน</h2><p class="note tfont">ใส่รหัสซิงค์ของน้อง หน้านี้ดูได้อย่างเดียว ไม่บันทึกและไม่แก้ข้อมูลของน้อง</p>
   <div class="row" style="margin-top:10px"><input id="tcode" class="grow" value="${esc(TC)}" placeholder="xxxx-xxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="รหัสซิงค์" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)"><button class="pri" data-act="tload">ดูผล</button></div>
-  <p id="tmsg" class="note tfont"></p></div><div id="tout"></div>
-  <div class="card" style="margin-top:16px"><h2>➕ สร้างนักเรียนใหม่</h2><p class="note tfont">ใส่ชื่อ (ภาษาอังกฤษ) แล้วส่งลิงก์ส่วนตัวให้นักเรียน เปิดลิงก์นี้แล้วจะซิงค์อัตโนมัติ</p>
+  <p id="tmsg" class="note tfont"></p></div><div id="tout" style="max-width:760px;margin:0 auto"></div>
+  <div class="card" style="margin:16px auto 0;max-width:760px"><h2>➕ สร้างนักเรียนใหม่</h2><p class="note tfont">ใส่ชื่อ (ภาษาอังกฤษ) แล้วส่งลิงก์ส่วนตัวให้นักเรียน เปิดลิงก์นี้แล้วจะซิงค์อัตโนมัติ</p>
   <div class="row"><select id="nlv" aria-label="ระดับ" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)"><option value="0">แบบ Little (รูป + NGSL)</option>${[2,3,4,5,6,7].filter(b=>CATS.some(c=>c.m6>=LADDER[b])).map(b=>`<option value="${b}">M6 ด่าน ${b}</option>`).join('')}</select><label class="tfont" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="nvb"> ฝึกกริยา 3 ช่อง</label></div><div class="row"><input id="nname" class="grow" placeholder="เช่น Mac" autocomplete="off" aria-label="ชื่อนักเรียน" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)"><button data-act="tnew">สร้าง</button></div><p id="nmsg" class="note tfont" style="word-break:break-all"></p></div>`;
-  if(TC&&auto)teachLoad()};
+  if(auto){if(TPIN&&!TALL)teachAll();else if(TC)teachLoad()}};
 async function teachLoad(){const v=document.getElementById('tcode').value.trim().toLowerCase(),m=document.getElementById('tmsg');
   if(!CODE_RE.test(v)){m.textContent='รหัสไม่ถูกต้อง';return}m.textContent='กำลังโหลด…';
   try{const r=await rpc('wa_get',{p_code:v});if(!r){m.textContent='ไม่พบข้อมูลของรหัสนี้';return}
@@ -602,6 +643,9 @@ let resetArm=false;
 function act(a,el,gave){
   if(a==='home')return go(RO?'teach':'home');
   if(a==='tload')return teachLoad();
+  if(a==='tall')return teachAll();
+  if(a==='topen'){const i=document.getElementById('tcode');if(i)i.value=el.dataset.c;teachLoad().then(()=>{const o=document.getElementById('tout');if(o)o.scrollIntoView({behavior:'smooth'})});return}
+  if(a==='tset'){const k=el.dataset.k,v=+el.dataset.v;return teachSet(el.dataset.c,{[k]:k==='nth'?!!v:v})}
   if(a==='tnew'){const nm=document.getElementById('nname').value.trim().slice(0,30),m=document.getElementById('nmsg');if(!nm){m.textContent='ใส่ชื่อก่อน';return}
     const code=newCode(nm),d=fresh();d.name=nm;d.sync=code;d.lv=+(document.getElementById('nlv')||{}).value||0;d.vb=!!(document.getElementById('nvb')||{}).checked;m.textContent='กำลังสร้าง…';
     return rpc('wa_put',{p_code:code,p_data:d}).then(()=>{const link=location.origin+location.pathname+'#'+code;m.innerHTML=`รหัส: <b>${esc(code)}</b><br>ลิงก์สำหรับ ${esc(nm)}: <b>${esc(link)}</b>`;try{navigator.clipboard.writeText(link)}catch(e){}document.getElementById('tcode').value=code},()=>{m.textContent='สร้างไม่สำเร็จ ลองใหม่'})}
