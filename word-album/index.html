@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Word Album">
 <link rel="manifest" href="manifest.webmanifest">
-<script>try{var t=JSON.parse(localStorage.getItem("lwa-theme")||"null");if(t&&location.hash!=="#teacher"){var r=document.documentElement.style;r.setProperty("--bg",t.bg);r.setProperty("--card",t.card);r.setProperty("--ink",t.ink);r.setProperty("--mute",t.mute);r.setProperty("--acc",t.acc);if(t.on)r.setProperty("--onacc",t.on);r.setProperty("--line",t.dark?"#ffffff1f":t.ink+"22");r.setProperty("--sh",t.dark?"#000":t.ink);document.documentElement.setAttribute("data-theme",t.dark?"dark":"light")}}catch(e){}</script>
+<script>try{var t=JSON.parse(localStorage.getItem("lwa-theme")||"null");if(t&&location.hash!=="#teacher"&&location.hash.indexOf("#view:")!==0){var r=document.documentElement.style;r.setProperty("--bg",t.bg);r.setProperty("--card",t.card);r.setProperty("--ink",t.ink);r.setProperty("--mute",t.mute);r.setProperty("--acc",t.acc);if(t.on)r.setProperty("--onacc",t.on);r.setProperty("--line",t.dark?"#ffffff1f":t.ink+"22");r.setProperty("--sh",t.dark?"#000":t.ink);document.documentElement.setAttribute("data-theme",t.dark?"dark":"light")}}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,10 +70,10 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 14 ธ.ค. 69 · 16:00</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 14 ธ.ค. 69 · 16:30</div></div>
   <div class="chips" id="chips"></div>
 </header>
-<script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
+<script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
 <style>
 .hero{display:grid;gap:14px;margin-bottom:18px}
 .today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
@@ -404,14 +404,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['food'],streak:{n:0,last:''},day:{d:'',c:0,r:0,n:0},cap:30,dgoal:20,hi:0,tc:0,tw:0,sessions:0,goal:50,lv:0,pri:[],vb:false,nth:false,start:'',coin:0,cz:null,czt:0,cb:0,wk:{k:'',c:0,n:0},lw:{k:'',m:0},rk:0});
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
-const RO=location.hash==='#teacher';
+const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
+const RO=location.hash==='#teacher'||PV;const APPV='14 ธ.ค. 69 · 16:30';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
-const save=(nosync)=>{if(RO)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
+const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
 const DRE=/^\d{4}-\d\d-\d\d$/;
 function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='object'&&o.words)||{};
   Object.keys(ow).forEach(k=>{const w=ow[k];if(W[k]&&w&&typeof w.b==='number'){const x=Array.isArray(w.x)?w.x.filter(e=>e&&'scf'.includes(e.t)&&typeof e.v==='string'&&DRE.test(e.d)).slice(-5).map(e=>({t:e.t,v:e.v.slice(0,30),d:e.d,o:typeof e.o==='string'&&W[e.o]?e.o:undefined})):[];n.words[k]={b:Math.max(0,Math.min(5,w.b|0)),c:w.c|0,w:w.w|0,due:DRE.test(w.due)?w.due:today(),x}}});
-  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.nth=!!o.nth;n.start=DRE.test(o.start||'')?o.start:'';n.coin=o.coin|0;n.cb=o.cb|0;n.rk=o.rk|0;n.czt=+o.czt||0;n.cz=(o.cz&&typeof o.cz==='object')?{bg:String(o.cz.bg||''),pr:String(o.cz.pr||''),ac:String(o.cz.ac||''),ic:String(o.cz.ic||''),fr:String(o.cz.fr||'')}:null;n.wk=(o.wk&&typeof o.wk.k==='string')?{k:o.wk.k,c:o.wk.c|0,n:o.wk.n|0}:{k:'',c:0,n:0};n.lw=(o.lw&&typeof o.lw.k==='string')?{k:o.lw.k,m:o.lw.m|0}:{k:'',m:0};n.cap=(o.cap|0)?Math.max(10,Math.min(80,o.cap|0)):30;n.pt={p:(o.pt&&o.pt.p)|0,f:(o.pt&&o.pt.f)|0};n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
+  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.nth=!!o.nth;n.start=DRE.test(o.start||'')?o.start:'';n.ver=typeof o.ver==='string'?o.ver.slice(0,30):'';n.coin=o.coin|0;n.cb=o.cb|0;n.rk=o.rk|0;n.czt=+o.czt||0;n.cz=(o.cz&&typeof o.cz==='object')?{bg:String(o.cz.bg||''),pr:String(o.cz.pr||''),ac:String(o.cz.ac||''),ic:String(o.cz.ic||''),fr:String(o.cz.fr||'')}:null;n.wk=(o.wk&&typeof o.wk.k==='string')?{k:o.wk.k,c:o.wk.c|0,n:o.wk.n|0}:{k:'',c:0,n:0};n.lw=(o.lw&&typeof o.lw.k==='string')?{k:o.lw.k,m:o.lw.m|0}:{k:'',m:0};n.cap=(o.cap|0)?Math.max(10,Math.min(80,o.cap|0)):30;n.pt={p:(o.pt&&o.pt.p)|0,f:(o.pt&&o.pt.f)|0};n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
@@ -419,7 +420,7 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
-  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!b.vb;m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.start=[a.start,b.start].filter(Boolean).sort()[0]||'';m.coin=mx('coin');m.cb=mx('cb');m.rk=mx('rk');{const ca=+a.czt||0,cbt=+b.czt||0;m.cz=cbt>ca?b.cz:a.cz;m.czt=Math.max(ca,cbt)}{const wa=a.wk||{},wb=b.wk||{};m.wk=wa.k===wb.k?{k:wa.k,c:Math.max(wa.c|0,wb.c|0),n:Math.max(wa.n|0,wb.n|0)}:((wa.k||'')>(wb.k||'')?wa:wb);const la=a.lw||{},lb=b.lw||{};m.lw=(la.k||'')>=(lb.k||'')?la:lb}m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
+  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!b.vb;m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.start=[a.start,b.start].filter(Boolean).sort()[0]||'';m.ver=a.ver||b.ver||'';m.coin=mx('coin');m.cb=mx('cb');m.rk=mx('rk');{const ca=+a.czt||0,cbt=+b.czt||0;m.cz=cbt>ca?b.cz:a.cz;m.czt=Math.max(ca,cbt)}{const wa=a.wk||{},wb=b.wk||{};m.wk=wa.k===wb.k?{k:wa.k,c:Math.max(wa.c|0,wb.c|0),n:Math.max(wa.n|0,wb.n|0)}:((wa.k||'')>(wb.k||'')?wa:wb);const la=a.lw||{},lb=b.lw||{};m.lw=(la.k||'')>=(lb.k||'')?la:lb}m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
   const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),v:Math.max(da.v|0,db.v|0),rc:Math.max(da.rc|0,db.rc|0),q:Math.max(da.q|0,db.q|0),sk:Math.max(da.sk|0,db.sk|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
@@ -466,7 +467,7 @@ function checkUnlock(){for(const g of [false,true]){const V=VC().filter(c=>!!c.v
 
 const app=document.getElementById('app'),chips=document.getElementById('chips');
 let S=null,T=null,view='home';
-function head(){const hn=document.getElementById('hname');const dn=RO?"Teacher":DN();if(hn){if(RO)hn.textContent=dn+"'s";else{const md=MEDAL[medalNow()];hn.innerHTML=avatar(40)+esc(dn?dn+"'s":'')+(md?' '+md:'')}}document.title=(dn?dn+"'s ":'')+"Word Album";chips.innerHTML=`<span class="chip">🔥 <b>${streakNow()}</b> วัน</span><span class="chip">⭐ <b>${mastered()}</b>/${VW().length}</span>`+(RO?'':`<button class="chip" data-act="style" style="cursor:pointer;min-height:0">🎨 แรงก์ <b>${rankOf(st.coin)+1}</b> · 🪙${st.coin|0}</button>`)}
+function head(){const hn=document.getElementById('hname');const dn=RO&&!PV?"Teacher":DN();if(hn){if(RO&&!PV)hn.textContent=dn+"'s";else{const md=MEDAL[medalNow()];hn.innerHTML=avatar(40)+esc(dn?dn+"'s":'')+(md?' '+md:'')}}document.title=(dn?dn+"'s ":'')+"Word Album";chips.innerHTML=`<span class="chip">🔥 <b>${streakNow()}</b> วัน</span><span class="chip">⭐ <b>${mastered()}</b>/${VW().length}</span>`+(PV?'<span class="chip">👀 ดูแบบน้อง · ไม่บันทึก</span>':'')+(RO&&!PV?'':`<button class="chip" data-act="style" style="cursor:pointer;min-height:0">🎨 แรงก์ <b>${rankOf(st.coin)+1}</b> · 🪙${st.coin|0}</button>`)}
 function go(v){view=v;if(T&&v!=='chal'){clearInterval(T);T=null}head();R[v]();window.scrollTo(0,0)}
 
 function dueList(){const t=today();return ORDER.filter(id=>ws(id)&&ws(id).due<=t).sort((a,b)=>ws(a).due<ws(b).due?-1:1)}
@@ -498,11 +499,11 @@ const rankOf=c=>{let r=0;RANKS.forEach((x,i)=>{if(c>=x.at)r=i});return r};
 const unlockedAt=(k,v)=>RANKS.findIndex(x=>(x[k]||[]).includes(v));
 const CZ0={bg:'sunny',pr:'pink',ac:'coral',ic:'',fr:'none'};
 const cz=()=>Object.assign({},CZ0,st.cz||{});
-function applyTheme(){if(RO)return;const c=cz(),b=BGS[c.bg]||BGS.sunny,r=document.documentElement.style;
+function applyTheme(){if(RO&&!PV)return;const c=cz(),b=BGS[c.bg]||BGS.sunny,r=document.documentElement.style;
   if(!st.cz){['--bg','--card','--ink','--mute','--line','--sh','--acc','--onacc'].forEach(k=>r.removeProperty(k));document.documentElement.removeAttribute('data-theme')}
   else{r.setProperty('--bg',b[1]);r.setProperty('--card',b[2]);r.setProperty('--ink',b[3]);r.setProperty('--mute',b[4]);r.setProperty('--line',b[5]?'#ffffff1f':b[3]+'22');r.setProperty('--sh',b[5]?'#000':b[3]);r.setProperty('--acc',ACS[c.ac]||ACS.coral);r.setProperty('--onacc',['galaxy','gold','legend','cyber'].includes(c.ac)?'#22193d':'#fff');document.documentElement.setAttribute('data-theme',b[5]?'dark':'light')}
   BC=(PRS[c.pr]||PRS.pink)[1].slice();SBL='<div class="legend tfont" style="margin:6px 0 0">'+['Box 1','Box 2','Box 3','Box 4','⭐ Box 5'].map((t,i)=>`<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${BC[i]};vertical-align:-1px"></i> ${t}</span>`).join('')+'</div>';
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=st.cz?b[1]:'#ffe9a8';try{localStorage.setItem('lwa-theme',st.cz?JSON.stringify({bg:b[1],card:b[2],ink:b[3],mute:b[4],acc:ACS[c.ac]||ACS.coral,on:['galaxy','gold','legend','cyber'].includes(c.ac)?'#22193d':'',dark:b[5]?1:0}):'')}catch(e){}}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=st.cz?b[1]:'#ffe9a8';if(!PV)try{localStorage.setItem('lwa-theme',st.cz?JSON.stringify({bg:b[1],card:b[2],ink:b[3],mute:b[4],acc:ACS[c.ac]||ACS.coral,on:['galaxy','gold','legend','cyber'].includes(c.ac)?'#22193d':'',dark:b[5]?1:0}):'')}catch(e){}}
 const MEDAL=['','🥉','🥈','🥇'];
 const wkKey=()=>{const d=new Date(today());const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return dstr(d)};
 const medalOf=w=>{if(!w||w.n<30)return 0;const a=w.c/w.n;return a>=.95?3:a>=.85?2:a>=.7?1:0};
@@ -667,7 +668,7 @@ function pace(){const start=st.start||(ORDER.some(id=>ws(id))?'2026-12-13':'');c
     let acc=0;for(const c of cats){const k=c.words.length;if(n<acc+k)return c.name+' · '+Math.round((n-acc)/k*100)+'%';acc+=k}return''};
   return{units:seenW+seenV,days,left,expU:cap*Math.max(0,days-1),endQ:days?where(qW):'',endR:!days?'':days<3?`<span class="mute">รอข้อมูลอีก ${3-days} วัน</span>`:where(seenW/days)}}
 function stuRow(x){const o=st;st=clean(x.data);try{const d=st.day||{},tot=st.tc+(st.th|0)+st.tw,bx=[1,2,3,4,5].map(b=>ORDER.filter(id=>ws(id)&&ws(id).b===b).length);
-  wkRoll();return{vb:!!st.vb,coin:st.coin|0,rank:rankOf(st.coin|0),wk:Object.assign({},st.wk),md:medalNow(),cb:st.cb|0,ic:cz().ic,code:x.code,name:(st.sync=st.sync||x.code,DN()),lv:st.lv|0,nth:!!st.nth,cap:st.cap||30,pt:st.pt||{p:0,f:0},last:d.d||st.streak.last||'',dn:d.d===today()?d.n|0:null,db:d.d===today()?d.b|0:0,
+  wkRoll();return{ver:st.ver||'',vb:!!st.vb,coin:st.coin|0,rank:rankOf(st.coin|0),wk:Object.assign({},st.wk),md:medalNow(),cb:st.cb|0,ic:cz().ic,code:x.code,name:(st.sync=st.sync||x.code,DN()),lv:st.lv|0,nth:!!st.nth,cap:st.cap||30,pt:st.pt||{p:0,f:0},last:d.d||st.streak.last||'',dn:d.d===today()?d.n|0:null,db:d.d===today()?d.b|0:0,
    st:streakNow(),ses:st.sessions|0,acc:tot?Math.round(st.tc/tot*100):null,seen:ORDER.filter(id=>ws(id)).length,bx,lee:ORDER.filter(isLeech).length,hi:st.hi|0,tot,...pace(),start:st.start||(ORDER.some(id=>ws(id))?'2026-12-13':''),
    miss:ORDER.filter(id=>ws(id)&&ws(id).w>0).sort((a,b)=>ws(b).w-ws(a).w).slice(0,3).map(id=>W[id]?W[id].w:id)}}finally{st=o}}
 async function teachAll(){const pi=document.getElementById('tpin');if(pi)TPIN=pi.value.trim();if(!TPIN){TAMSG='ใส่รหัสครูก่อน';return R.teach(false)}
@@ -699,6 +700,8 @@ function teachTable(){if(!TALL)return'';const S=TALL,Z='<span class="mute">–</
   h+=sec('กล่อง Leitner');['Box 1 · ทุกวัน','Box 2 · ทุก 3 วัน','Box 3 · ทุกสัปดาห์','Box 4 · ทุก 2 สัปดาห์','Box 5 · จำได้จริง'].forEach((l,i)=>{h+=row(l,s=>td(i===0&&s.bx[0]>100?c('o',s.bx[0]):v(s.bx[i])))});
   h+=sec('คำที่พลาดบ่อย');h+=row('3 อันดับแรก',s=>`<td class="mw">${s.miss.length?s.miss.map(esc).join(', '):Z}</td>`);
   h+=sec('แก้ไข');
+  h+=row('หน้าของน้อง',s=>`<td class="ed"><a href="#view:${esc(s.code)}" target="_blank" rel="noopener"><button tabindex="-1">👀 เปิดดู</button></a></td>`);
+  h+=row('เวอร์ชันที่น้องใช้',s=>td(s.ver?(s.ver===APPV?'✅ ล่าสุด':`<span class="tp r">${esc(s.ver)}</span>`):'<span class="tp r">เก่ากว่า 14 ธ.ค.</span>'));
   h+=row('ด่าน',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="lv" data-v="${s.lv-1}" aria-label="ลดด่าน">−</button> <button data-act="tset" data-c="${esc(s.code)}" data-k="lv" data-v="${s.lv+1}" aria-label="เพิ่มด่าน">+</button></td>`);
   h+=row('คำแปลไทย',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="nth" data-v="${s.nth?0:1}">${s.nth?'เปิดไทย':'ปิดไทย'}</button></td>`);
   h+=row('กริยา 3 ช่อง',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="vb" data-v="${s.vb?0:1}">${s.vb?'ปิดกริยา':'เปิดกริยา'}</button></td>`);
@@ -728,7 +731,7 @@ R.teach_shell=(sumHTML,msg)=>{
    <ul class="list">${seen.map(id=>{const w=ws(id),o=W[id];return`<li><span class="e">${P(o)}</span><span><b>${esc(o.w)}</b> <span class="tfont mute">${o.t}</span>${isLeech(id)?' 🧱':''}<br><span class="note tfont">${LV[w.b]} · ถูก ${w.c} ผิด ${w.w}${w.b<5?' · ทบทวน '+w.due:''}</span>${(w.x||[]).length?`<br><span class="note tfont">${w.x.slice().reverse().map(e=>ET[e.t]+': '+esc(e.v)+(e.o?' ('+esc(W[e.o].w)+')':'')).join(' · ')}</span>`:''}</span><span class="mute">${'●'.repeat(w.b)}${'○'.repeat(5-w.b)}</span></li>`}).join('')}</ul></div>`};
 let resetArm=false;
 function act(a,el,gave){
-  if(a==='home')return go(RO?'teach':'home');
+  if(a==='home')return go(RO&&!PV?'teach':'home');
   if(a==='tload')return teachLoad();
   if(a==='tall')return teachAll();
   if(a==='topen'){const i=document.getElementById('tcode');if(i)i.value=el.dataset.c;teachLoad().then(()=>{const o=document.getElementById('tout');if(o)o.scrollIntoView({behavior:'smooth'})});return}
@@ -801,7 +804,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 function setManifest(){try{if(RO||!st.sync)return;const base=location.origin+location.pathname.replace(/[^/]*$/,''),m={name:(DN()?DN()+"'s ":'')+"Word Album",short_name:'Word Album',start_url:location.origin+location.pathname+'#'+st.sync,scope:base,display:'standalone',background_color:'#ffe9a8',theme_color:'#ffe9a8',icons:[{src:base+'icon-192.png',sizes:'192x192',type:'image/png'},{src:base+'icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
   const l=document.querySelector('link[rel=manifest]');if(l)l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));
   if(!location.hash)history.replaceState(null,'',location.pathname+'#'+st.sync)}catch(e){}}
-if(RO){st=fresh();go('teach')}else{applyTheme();checkUnlock();go('home');setManifest()}
+if(PV){st=fresh();st.sync=PVC;app.innerHTML='<p class="mute">กำลังโหลดหน้าของน้อง…</p>';rpc('wa_get',{p_code:PVC}).then(r=>{if(r){st=clean(r);st.sync=PVC}applyTheme();go('home')}).catch(()=>{app.innerHTML='<p>โหลดไม่สำเร็จ</p>'})}
+else if(RO){st=fresh();go('teach')}else{applyTheme();checkUnlock();go('home');setManifest()}
 doSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')doSync()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
