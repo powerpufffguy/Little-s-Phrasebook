@@ -76,7 +76,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 00:10</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 00:50</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -411,7 +411,7 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 00:10';
+const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 00:50';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
@@ -482,7 +482,7 @@ let NEEDUP=false;
 async function checkVer(){if(RO)return;try{const t=await (await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){try{if(sessionStorage.getItem('wa-up')===m[1])return;sessionStorage.setItem('wa-up',m[1])}catch(e){}NEEDUP=true;if(view==='home'){save(true);location.reload()}}}catch(e){}}
 function go(v){if(NEEDUP&&v==='home'&&!RO){save(true);location.reload();return}view=v;if(T&&v!=='chal'){clearInterval(T);T=null}head();R[v]();window.scrollTo(0,0)}
 
-function dueList(){const t=today();return ORDER.filter(id=>ws(id)&&ws(id).due<=t).sort((a,b)=>ws(a).due<ws(b).due?-1:1)}
+function dueList(){const t=today();return ORDER.filter(id=>ws(id)&&ws(id).due<=t).sort((a,b)=>(ws(a).b-ws(b).b)||(ws(a).due<ws(b).due?-1:ws(a).due>ws(b).due?1:0))}
 function newList(n){const pr=new Set(st.pri||[]);const LC=learning(),L=LC.map(c=>c.words.filter(id=>!ws(id)).sort((a,b)=>pr.has(W[b].w)-pr.has(W[a].w)));const out=[];
   let vl=Math.max(0,Math.floor(effCap()/3)-(dayo().v|0))*2;
   for(let k=0;out.length<n&&L.some(l=>l.length);k++){const i=k%L.length,l=L[i];if(!l.length)continue;if(LC[i].vb){if(vl<=0){l.length=0;continue}vl--}out.push(l.shift())}return out}
@@ -564,7 +564,8 @@ R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount
   <div class="tabs"><button data-act="prac">💪 ฝึกเพิ่ม</button><button data-act="chal">⏱ Challenge</button><button data-act="sum">📊 สรุปผล</button><button data-act="set">⚙️ ตั้งค่า</button></div>`};
 
 const CAPMAX=80,effCap=()=>Math.min(CAPMAX,quota()+(dayo().b|0));
-function newCount(due){const bl=due.length,d=dayo();let base=bl>30?0:bl>15?4:8;if(st.ap){const left=Math.max(0,quota()-d.n),rl=Math.max(1,(d.x?5:4)-d.r);base=Math.min(12,Math.ceil(left/rl));if(bl>30)base=Math.min(base,5)}return Math.max(0,Math.min(base,effCap()-d.n))}
+function newCount(due){const bl=due.length,d=dayo();let base=bl>30?0:bl>15?4:8;if(st.ap){const left=Math.max(0,quota()-d.n),rl=Math.max(1,(d.x?5:4)-d.r);base=Math.min(12,Math.ceil(left/rl));if(bl>30)base=Math.min(base,5)}
+  const MINNEW=10;if(d.n<MINNEW)base=Math.max(base,Math.min(5,MINNEW-d.n));return Math.max(0,Math.min(base,effCap()-d.n))}
 function startSession(){const all=dueList(),due=all.slice(0,12);const nw=newList(newCount(all));
   if(!due.length&&!nw.length){const capped=dayo().n>=effCap();if(capped)return startPractice();app.innerHTML=`<div class="card stage"><h2>${capped?'วันนี้เรียนคำใหม่ครบ '+effCap()+' คำแล้ว!':'ทบทวนครบหมดแล้ว!'}</h2><p class="tfont">${capped?(effCap()<CAPMAX?'อยากได้คำใหม่เพิ่ม? เล่น 💪 ฝึกเพิ่ม ให้ถูก 90% ขึ้นไป ปลดคำใหม่ +10':'เก่งมาก ครบเพดานวันนี้แล้ว พรุ่งนี้มีคำใหม่อีก'):'ยังไม่มีคำใหม่ให้เรียน'} ถ้ายังมีแรง ไปฝึกเพิ่มหรือเล่น Challenge ได้</p><div class="row c"><button data-act="home">กลับหน้าแรก</button><button data-act="prac">💪 ฝึกเพิ่ม</button><button class="pri" data-act="chal">Challenge</button></div></div>`;return}
   save();
