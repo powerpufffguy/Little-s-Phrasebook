@@ -62,7 +62,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 14 ธ.ค. 69 · 15:10</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 14 ธ.ค. 69 · 15:15</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -429,7 +429,7 @@ const ws=id=>st.words[id];
 const box=id=>ws(id)?ws(id).b:0;
 const mastered=()=>Object.keys(st.words).filter(id=>W[id]&&st.words[id].b>=5).length;
 const isLeech=id=>ws(id)&&ws(id).w>=3&&ws(id).b<=1;
-const dayo=()=>{if(!st.day||st.day.d!==today())st.day={d:today(),c:0,r:0,n:0,k:2};if(st.day.k!==2){if(st.lv||st.vb)st.day.n=Math.min(st.day.n,Object.keys(st.words).filter(id=>/^(m6|vb)-/.test(id)).length);st.day.k=2}if(!st.cap)st.cap=30;if(!st.start)st.start=today();return st.day};
+const dayo=()=>{if(!st.day||st.day.d!==today())st.day={d:today(),c:0,r:0,n:0,k:2};if(st.day.k!==2){if(st.lv||st.vb)st.day.n=Math.min(st.day.n,Object.keys(st.words).filter(id=>/^(m6|vb)-/.test(id)).length);st.day.k=2}if(!st.cap)st.cap=30;if(!st.start)st.start=Object.keys(st.words).length?'2026-12-13':today();return st.day};
 const streakNow=()=>{const s=st.streak;return(s.last===today()||s.last===addDays(-1))?s.n:0};
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 let voice=null;
@@ -596,8 +596,11 @@ let TPIN='',TALL=null,TAMSG='';try{TPIN=localStorage.getItem('wa-teacher-pin')||
 const NEW_END='2027-01-25',DD=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 function pace(){const start=st.start||(ORDER.some(id=>ws(id))?'2026-12-13':'');const seenW=ORDER.filter(id=>ws(id)&&!isVb(id)).length,seenV=new Set(ORDER.filter(id=>ws(id)&&isVb(id)).map(id=>id.replace(/:[23]$/,''))).size;
   const days=start?Math.max(1,DD(start,today())+1):0,left=Math.max(0,DD(today(),NEW_END)+1),cap=st.cap||30,qW=st.vb?cap-Math.floor(cap/3):cap;
-  const cats=VC().filter(c=>!c.vb),where=n=>{let acc=0;for(const c of cats){const k=c.words.length;if(n<acc+k)return c.name+' · '+Math.round((n-acc)/k*100)+'%';acc+=k}return'ครบทุกชุด'};
-  return{units:seenW+seenV,days,left,expU:cap*Math.max(0,days-1),endQ:days?where(seenW+qW*left):'',endR:days?where(seenW+seenW/days*left):''}}
+  const cats=VC().filter(c=>!c.vb),inPath=cats.reduce((a,c)=>a+c.words.filter(id=>ws(id)).length,0),total=cats.reduce((a,c)=>a+c.words.length,0);
+  const fmt=d=>{const x=new Date(today());x.setDate(x.getDate()+d);return x.getDate()+' '+['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][x.getMonth()]};
+  const where=rate=>{if(!rate)return'';const n=inPath+rate*left;if(n>=total){const d=Math.ceil((total-inPath)/rate);return`ครบทุกชุด ~${fmt(d)} <span class="tp r">ว่าง ${left-d} วัน</span>`}
+    let acc=0;for(const c of cats){const k=c.words.length;if(n<acc+k)return c.name+' · '+Math.round((n-acc)/k*100)+'%';acc+=k}return''};
+  return{units:seenW+seenV,days,left,expU:cap*Math.max(0,days-1),endQ:days?where(qW):'',endR:!days?'':days<3?`<span class="mute">รอข้อมูลอีก ${3-days} วัน</span>`:where(seenW/days)}}
 function stuRow(x){const o=st;st=clean(x.data);try{const d=st.day||{},tot=st.tc+(st.th|0)+st.tw,bx=[1,2,3,4,5].map(b=>ORDER.filter(id=>ws(id)&&ws(id).b===b).length);
   return{vb:!!st.vb,code:x.code,name:(st.sync=st.sync||x.code,DN()),lv:st.lv|0,nth:!!st.nth,cap:st.cap||30,pt:st.pt||{p:0,f:0},last:d.d||st.streak.last||'',dn:d.d===today()?d.n|0:null,db:d.d===today()?d.b|0:0,
    st:streakNow(),ses:st.sessions|0,acc:tot?Math.round(st.tc/tot*100):null,seen:ORDER.filter(id=>ws(id)).length,bx,lee:ORDER.filter(isLeech).length,hi:st.hi|0,tot,...pace(),start:st.start||(ORDER.some(id=>ws(id))?'2026-12-13':''),
