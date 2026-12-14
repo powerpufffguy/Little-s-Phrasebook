@@ -62,7 +62,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <h1><span id="hname">Little</span>'s<br>Word Album</h1>
+  <div><h1><span id="hname">Little</span>'s<br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 14 ธ.ค. 69 · 14:50</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <style>
@@ -86,7 +86,6 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .tabs button{flex:1 1 140px}
 </style>
 <main id="app"><p class="mute">กำลังโหลด…</p></main>
-<footer id="ver" style="text-align:center;font-size:13px;color:var(--mute);padding:0 0 24px">เวอร์ชัน 14 ธ.ค. 69 · 14:40</footer>
 <style>
 .top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .top .bar{flex:1}
@@ -405,13 +404,13 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
-  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,n:o.day.n|0,x:o.day.x|0,k:o.day.k|0,b:o.day.b|0};return n}
+  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,n:o.day.n|0,x:o.day.x|0,k:o.day.k|0,b:o.day.b|0,v:o.day.v|0};return n}
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
   m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!b.vb;m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.start=[a.start,b.start].filter(Boolean).sort()[0]||'';m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
-  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
+  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),v:Math.max(da.v|0,db.v|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
 const canSync=()=>SB_URL.startsWith('https://')&&SB_KEY.length>20&&st.sync;
 async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{}),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t&&t!=='null'?JSON.parse(t):null}
@@ -438,7 +437,8 @@ const say=w=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(
 const norm=s=>s.toLowerCase().replace(/[’'.!?]/g,'').trim().replace(/\s+/g,' ');
 const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
 const check=(id,input)=>{const v=norm(input),o=W[id],all=[o.w,...o.alts];if(all.some(x=>norm(x)===v))return'ok';if(v.length>=3&&o.w.length>=4&&lev(v,norm(o.w))<=1)return'almost';return'no'};
-function grade(id,r){if(!st.words[id])dayo().n++;const s=st.words[id]||(st.words[id]={b:0,c:0,w:0});
+const VSIB=id=>id.replace(/:([23])$/,(m,d)=>d==='2'?':3':':2'),isVb=id=>/^vb-/.test(id);
+function grade(id,r){if(!st.words[id]&&!(isVb(id)&&st.words[VSIB(id)])){dayo().n++;if(isVb(id))dayo().v=(dayo().v|0)+1}const s=st.words[id]||(st.words[id]={b:0,c:0,w:0});
   if(r==='good'){s.b=Math.min(5,s.b+1);s.c++;st.tc++;dayo().c++}
   else if(r==='ok'){s.b=Math.max(1,s.b);s.c++;st.th=(st.th|0)+1}
   else{s.b=1;s.w++;st.tw++}
@@ -458,8 +458,9 @@ function head(){const hn=document.getElementById('hname');if(hn)hn.textContent=s
 function go(v){view=v;if(T&&v!=='chal'){clearInterval(T);T=null}head();R[v]();window.scrollTo(0,0)}
 
 function dueList(){const t=today();return ORDER.filter(id=>ws(id)&&ws(id).due<=t).sort((a,b)=>ws(a).due<ws(b).due?-1:1)}
-function newList(n){const pr=new Set(st.pri||[]);const L=learning().map(c=>c.words.filter(id=>!ws(id)).sort((a,b)=>pr.has(W[b].w)-pr.has(W[a].w)));const out=[];
-  for(let k=0;out.length<n&&L.some(l=>l.length);k++){const l=L[k%L.length];if(l.length)out.push(l.shift())}return out}
+function newList(n){const pr=new Set(st.pri||[]);const LC=learning(),L=LC.map(c=>c.words.filter(id=>!ws(id)).sort((a,b)=>pr.has(W[b].w)-pr.has(W[a].w)));const out=[];
+  let vl=Math.max(0,Math.floor(effCap()/3)-(dayo().v|0))*2;
+  for(let k=0;out.length<n&&L.some(l=>l.length);k++){const i=k%L.length,l=L[i];if(!l.length)continue;if(LC[i].vb){if(vl<=0){l.length=0;continue}vl--}out.push(l.shift())}return out}
 
 const R={};
 const BC=['#ffe3ef','#ffbcd8','#ff8fbd','#f2559b','#c22a73'];
@@ -558,7 +559,7 @@ function cEnd(){const nb=C.score>st.hi;if(nb){st.hi=C.score;save()}
 R.sum=()=>{const tot=st.tc+(st.th|0)+st.tw,acc=tot?Math.round(st.tc/tot*100):0,bx=[1,2,3,4,5].map(b=>ORDER.filter(id=>ws(id)&&ws(id).b===b).length),lee=ORDER.filter(isLeech);
   const miss=ORDER.filter(id=>ws(id)&&ws(id).w>0).sort((a,b)=>ws(b).w-ws(a).w).slice(0,8);
   const d=new Date();
-  app.innerHTML=`<div class="card"><h2>สรุปผลของ ${esc(st.name||'Little')}</h2><p class="mute tfont">${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} · แคปหน้าจอนี้ส่งให้ครู</p>
+  app.innerHTML=`<div class="card"><h2>สรุปผลของ ${esc(st.name||'Little')}</h2><p class="mute tfont">${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}</p>
   <div class="stats"><div class="stat"><div class="n">⭐${mastered()}</div><div class="l">จำได้จริง Box 5 (จาก ${VW().length})</div></div>
   <div class="stat"><div class="n">${Object.keys(st.words).length}</div><div class="l">คำที่เคยเรียน</div></div>
   <div class="stat"><div class="n">🔥${streakNow()}</div><div class="l">วันติดกัน · เล่น ${st.sessions} รอบ</div></div>
