@@ -44,14 +44,20 @@ header h1{margin:0;font-size:clamp(24px,6vw,34px);line-height:1.05;font-weight:8
 main{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 40px}
 main.wide{max-width:none}
 .tw{overflow-x:auto;margin-top:12px;border:2px solid var(--ink);border-radius:16px;background:var(--card)}
-.tt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.tt{border-collapse:separate;border-spacing:0;font-size:16px;line-height:1.35;min-width:100%}
+main.wide .tt thead th{font-size:17px;padding:10px 14px;position:sticky;top:0;background:var(--card);z-index:2}
+main.wide .tt thead th:first-child{z-index:3}
+main.wide .tt td{padding:8px 14px}
+main.wide .tt tr.sec td{font-size:16px;padding-top:12px}
+main.wide .note{font-size:15px;line-height:1.7}
+main.wide .tt .mute{font-size:14px}
 .tt th,.tt td{padding:6px 10px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
 .tt th:first-child,.tt td:first-child{position:sticky;left:0;background:var(--card);text-align:left;color:var(--mute);border-right:1px solid var(--line);z-index:1}
 .tt tr.sec td{background:var(--bg);color:var(--ink);font-weight:800}
 .tt th button{font:inherit;font-weight:800;background:none;border:0;box-shadow:none;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:0}
-.tt .ed button{padding:2px 8px;font-size:13px;min-height:0;box-shadow:none;border-width:1.5px}
-.tt .mw{white-space:normal;min-width:100px;font-size:13px}
-.tp{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:700}
+.tt .ed button{padding:4px 10px;font-size:15px;min-height:0;box-shadow:none;border-width:1.5px}
+.tt .mw{white-space:normal;min-width:120px;font-size:15px}
+.tp{display:inline-block;padding:1px 8px;border-radius:999px;font-size:14px;font-weight:700}
 .ava{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card);vertical-align:middle;margin-right:8px;flex:none}
 .swg{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 16px}
 .swg button{min-height:0;padding:0;width:48px;height:48px;border-radius:14px;position:relative;font-size:24px;box-shadow:none}
@@ -70,7 +76,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 14 ธ.ค. 69 · 20:10</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 00:10</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -405,7 +411,7 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='14 ธ.ค. 69 · 20:10';
+const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 00:10';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
