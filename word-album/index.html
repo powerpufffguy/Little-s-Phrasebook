@@ -70,7 +70,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 14 ธ.ค. 69 · 16:30</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 14 ธ.ค. 69 · 20:10</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -405,7 +405,7 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='14 ธ.ค. 69 · 17:00';
+const RO=location.hash==='#teacher'||PV;const APPV='14 ธ.ค. 69 · 20:10';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
@@ -472,7 +472,9 @@ function checkUnlock(){for(const g of [false,true]){const V=VC().filter(c=>!!c.v
 const app=document.getElementById('app'),chips=document.getElementById('chips');
 let S=null,T=null,view='home';
 function head(){const hn=document.getElementById('hname');const dn=RO&&!PV?"Teacher":DN();if(hn){if(RO&&!PV)hn.textContent=dn+"'s";else{const md=MEDAL[medalNow()];hn.innerHTML=avatar(40)+esc(dn?dn+"'s":'')+(md?' '+md:'')}}document.title=(dn?dn+"'s ":'')+"Word Album";chips.innerHTML=`<span class="chip">🔥 <b>${streakNow()}</b> วัน</span><span class="chip">⭐ <b>${mastered()}</b>/${VW().length}</span>`+(PV?'<span class="chip">👀 ดูแบบน้อง · ไม่บันทึก</span>':'')+(RO&&!PV?'':`<button class="chip" data-act="style" style="cursor:pointer;min-height:0">🎨 แรงก์ <b>${rankOf(st.coin)+1}</b> · 🪙${st.coin|0}</button>`)}
-function go(v){view=v;if(T&&v!=='chal'){clearInterval(T);T=null}head();R[v]();window.scrollTo(0,0)}
+let NEEDUP=false;
+async function checkVer(){if(RO)return;try{const t=await (await fetch('index.html?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const APPV='([^']+)'/);if(m&&m[1]!==APPV){try{if(sessionStorage.getItem('wa-up')===m[1])return;sessionStorage.setItem('wa-up',m[1])}catch(e){}NEEDUP=true;if(view==='home'){save(true);location.reload()}}}catch(e){}}
+function go(v){if(NEEDUP&&v==='home'&&!RO){save(true);location.reload();return}view=v;if(T&&v!=='chal'){clearInterval(T);T=null}head();R[v]();window.scrollTo(0,0)}
 
 function dueList(){const t=today();return ORDER.filter(id=>ws(id)&&ws(id).due<=t).sort((a,b)=>ws(a).due<ws(b).due?-1:1)}
 function newList(n){const pr=new Set(st.pri||[]);const LC=learning(),L=LC.map(c=>c.words.filter(id=>!ws(id)).sort((a,b)=>pr.has(W[b].w)-pr.has(W[a].w)));const out=[];
@@ -811,7 +813,8 @@ function setManifest(){try{if(RO||!st.sync)return;const base=location.origin+loc
   if(!location.hash)history.replaceState(null,'',location.pathname+'#'+st.sync)}catch(e){}}
 if(PV){st=fresh();st.sync=PVC;app.innerHTML='<p class="mute">กำลังโหลดหน้าของน้อง…</p>';rpc('wa_get',{p_code:PVC}).then(r=>{if(r){st=clean(r);st.sync=PVC}applyTheme();go('home')}).catch(()=>{app.innerHTML='<p>โหลดไม่สำเร็จ</p>'})}
 else if(RO){st=fresh();go('teach')}else{applyTheme();checkUnlock();go('home');setManifest()}
-doSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')doSync()});
+doSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){doSync();checkVer()}});
+setTimeout(checkVer,3000);setInterval(checkVer,10*60*1000);
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
 }
