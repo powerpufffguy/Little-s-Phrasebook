@@ -86,6 +86,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .tabs button{flex:1 1 140px}
 </style>
 <main id="app"><p class="mute">กำลังโหลด…</p></main>
+<footer id="ver" style="text-align:center;font-size:13px;color:var(--mute);padding:0 0 24px">เวอร์ชัน 14 ธ.ค. 69 · 14:40</footer>
 <style>
 .top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .top .bar{flex:1}
@@ -408,7 +409,7 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
-  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!(a.vb||b.vb);m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.start=[a.start,b.start].filter(Boolean).sort()[0]||'';m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
+  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!b.vb;m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.start=[a.start,b.start].filter(Boolean).sort()[0]||'';m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
   const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
@@ -590,7 +591,7 @@ let TC='';try{TC=localStorage.getItem('wa-teacher-code')||''}catch(e){}
 const LV=['ยังไม่เจอ','Box 1','Box 2','Box 3','Box 4','Box 5 จำได้จริง ✅'],ET={s:'สะกดผิด',c:'สับสนกับคำอื่น',f:'จำไม่ได้'};
 let TPIN='',TALL=null,TAMSG='';try{TPIN=localStorage.getItem('wa-teacher-pin')||''}catch(e){}
 function stuRow(x){const o=st;st=clean(x.data);try{const d=st.day||{},tot=st.tc+(st.th|0)+st.tw,bx=[1,2,3,4,5].map(b=>ORDER.filter(id=>ws(id)&&ws(id).b===b).length);
-  return{code:x.code,name:(st.name&&!(st.name==='Little'&&!/^little-/.test(x.code)))?st.name:x.code.split('-')[0].replace(/^./,c=>c.toUpperCase()),lv:st.lv|0,nth:!!st.nth,cap:st.cap||30,pt:st.pt||{p:0,f:0},last:d.d||st.streak.last||'',dn:d.d===today()?d.n|0:null,db:d.d===today()?d.b|0:0,
+  return{vb:!!st.vb,code:x.code,name:(st.name&&!(st.name==='Little'&&!/^little-/.test(x.code)))?st.name:x.code.split('-')[0].replace(/^./,c=>c.toUpperCase()),lv:st.lv|0,nth:!!st.nth,cap:st.cap||30,pt:st.pt||{p:0,f:0},last:d.d||st.streak.last||'',dn:d.d===today()?d.n|0:null,db:d.d===today()?d.b|0:0,
    st:streakNow(),ses:st.sessions|0,acc:tot?Math.round(st.tc/tot*100):null,seen:ORDER.filter(id=>ws(id)).length,bx,lee:ORDER.filter(isLeech).length,hi:st.hi|0,tot,start:st.start||(ORDER.some(id=>ws(id))?'2026-12-13':''),
    miss:ORDER.filter(id=>ws(id)&&ws(id).w>0).sort((a,b)=>ws(b).w-ws(a).w).slice(0,3).map(id=>W[id]?W[id].w:id)}}finally{st=o}}
 async function teachAll(){const pi=document.getElementById('tpin');if(pi)TPIN=pi.value.trim();if(!TPIN){TAMSG='ใส่รหัสครูก่อน';return R.teach(false)}
@@ -605,7 +606,7 @@ function teachTable(){if(!TALL)return'';const S=TALL,Z='<span class="mute">–</
   const ago=s=>{if(!s)return'<span class="tp r">ยังไม่เคย</span>';const n=Math.round((new Date(today())-new Date(s))/864e5);return n<=0?'วันนี้':n===1?'เมื่อวาน':n>2?`<span class="tp r">${n} วันก่อน</span>`:n+' วันก่อน'};
   const sec=l=>`<tr class="sec"><td colspan="${S.length+1}">${l}</td></tr>`,row=(l,f)=>'<tr><td>'+l+'</td>'+S.map(f).join('')+'</tr>';
   let h='<thead><tr><th>นักเรียน</th>'+S.map(s=>`<th><button data-act="topen" data-c="${esc(s.code)}">${esc(s.name)}</button></th>`).join('')+'</tr></thead><tbody>';
-  h+=sec('ตั้งค่า');h+=row('ด่าน',s=>td(s.lv));h+=row('ปิดคำแปลไทย',s=>td(s.nth?'✓':Z));
+  h+=sec('ตั้งค่า');h+=row('ด่าน',s=>td(s.lv));h+=row('ปิดคำแปลไทย',s=>td(s.nth?'✓':Z));h+=row('กริยา 3 ช่อง',s=>td(s.vb?'✓':Z));
   h+=row('ผ่านหน้าทดสอบ',s=>{if(!s.nth)return td(Z);const t=s.pt.p+s.pt.f;if(!t)return td('<span class="mute">รอข้อมูล</span>');const p=Math.round(s.pt.p/t*100);return td(`<span class="tp ${t>=10&&p>60?'g':t>=10&&p<30?'y':''}">${p}%</span> <span class="mute">${s.pt.p}/${t}</span>`)});
   h+=row('โควตา/วัน',s=>td(s.cap));
   h+=sec('วันนี้');const late=new Date().getHours()>=20,dd=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5),c=(k,x)=>k?`<span class="tp ${k}">${x}</span>`:x;
@@ -618,6 +619,7 @@ function teachTable(){if(!TALL)return'';const S=TALL,Z='<span class="mute">–</
   h+=sec('แก้ไข');
   h+=row('ด่าน',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="lv" data-v="${s.lv-1}" aria-label="ลดด่าน">−</button> <button data-act="tset" data-c="${esc(s.code)}" data-k="lv" data-v="${s.lv+1}" aria-label="เพิ่มด่าน">+</button></td>`);
   h+=row('คำแปลไทย',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="nth" data-v="${s.nth?0:1}">${s.nth?'เปิดไทย':'ปิดไทย'}</button></td>`);
+  h+=row('กริยา 3 ช่อง',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="vb" data-v="${s.vb?0:1}">${s.vb?'ปิดกริยา':'เปิดกริยา'}</button></td>`);
   h+=row('โควตา',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="cap" data-v="${s.cap-10}" aria-label="ลดโควตา">−10</button> <button data-act="tset" data-c="${esc(s.code)}" data-k="cap" data-v="${s.cap+10}" aria-label="เพิ่มโควตา">+10</button></td>`);
   return`<div class="tw"><table class="tt">${h}</tbody></table></div><p class="note tfont"><span class="tp r">แดง</span> ต้องตาม: ไม่เล่นเกิน 2 วัน · หลัง 20:00 คำใหม่ไม่ครบโควตา · ตอบถูก &lt;70% · ตามหลังเป้าเกินโควตา 1 วัน<br><span class="tp g">เขียว</span> ผ่านทดสอบ &gt;60% (≥10 ข้อ) เลื่อนด่าน · <span class="tp y">เหลือง</span> &lt;30% ด่านพอดี · <span class="tp b">ฟ้า</span> วงทอง ≥+30 เพิ่มโควตาได้ · <span class="tp o">ส้ม</span> Box 1 เกิน 100 ทวนไม่ทัน · <span class="tp p">ม่วง</span> คำติดขัด ≥5<br>กดชื่อเพื่อดูละเอียด</p>`}
 R.teach=(auto=true)=>{app.classList.add('wide');chips.innerHTML='<span class="chip">👀 โหมดครู · ดูอย่างเดียว</span>';
@@ -648,7 +650,7 @@ function act(a,el,gave){
   if(a==='tload')return teachLoad();
   if(a==='tall')return teachAll();
   if(a==='topen'){const i=document.getElementById('tcode');if(i)i.value=el.dataset.c;teachLoad().then(()=>{const o=document.getElementById('tout');if(o)o.scrollIntoView({behavior:'smooth'})});return}
-  if(a==='tset'){const k=el.dataset.k,v=+el.dataset.v;return teachSet(el.dataset.c,{[k]:k==='nth'?!!v:v})}
+  if(a==='tset'){const k=el.dataset.k,v=+el.dataset.v;return teachSet(el.dataset.c,{[k]:k==='nth'||k==='vb'?!!v:v})}
   if(a==='tnew'){const nm=document.getElementById('nname').value.trim().slice(0,30),m=document.getElementById('nmsg');if(!nm){m.textContent='ใส่ชื่อก่อน';return}
     const code=newCode(nm),d=fresh();d.name=nm;d.sync=code;d.lv=+(document.getElementById('nlv')||{}).value||0;d.vb=!!(document.getElementById('nvb')||{}).checked;m.textContent='กำลังสร้าง…';
     return rpc('wa_put',{p_code:code,p_data:d}).then(()=>{const link=location.origin+location.pathname+'#'+code;m.innerHTML=`รหัส: <b>${esc(code)}</b><br>ลิงก์สำหรับ ${esc(nm)}: <b>${esc(link)}</b>`;try{navigator.clipboard.writeText(link)}catch(e){}document.getElementById('tcode').value=code},()=>{m.textContent='สร้างไม่สำเร็จ ลองใหม่'})}
