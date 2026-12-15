@@ -80,7 +80,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--pr,var(--acc));border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 20:20</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 20:25</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -391,6 +391,7 @@ VB.forEach(([g,v1,v2,v3,th,s2,s3])=>{const c=CATS.find(x=>x.vb===g);[[2,v2,s2],[
 const LADDER={2:1,3:3,4:5,5:7,6:9,7:11};
 const VCA=()=>{const ids=new Set(VC().map(c=>c.id));return CATS.filter(c=>ids.has(c.id)||c.words.some(id=>st.words[id]))};
 const VC=()=>(st.lv?CATS.filter(c=>c.m6&&c.m6>=(LADDER[st.lv]||1)):CATS.filter(c=>!c.m6&&!c.vb)).concat(st.vb?CATS.filter(c=>c.vb):[]);
+const THT=o=>o.f?'':`<p class="tfont" style="margin:4px 0 0;color:var(--mute)">ความหมาย: <b style="color:var(--ink)">${esc(o.t||'')}</b></p>`;
 const TH=o=>{const t=o.f?'':(st.nth?'':o.t);return t?`<div class="th">(${esc(t)})</div>`:''};
 const VW=()=>VC().flatMap(c=>c.words);
 const STRESS={apple:'*ap.ple',banana:'ba.*na.na',orange:'*or.ange',watermelon:'*wa.ter.mel.on',strawberry:'*straw.ber.ry',mango:'*man.go',pineapple:'*pine.ap.ple',lemon:'*lem.on',carrot:'*car.rot',tomato:'to.*ma.to',potato:'po.*ta.to',noodles:'*noo.dles',water:'*wa.ter',coffee:'*cof.fee','ice cream':'*ice. cream',cookie:'*cook.ie',chocolate:'*choc.o.late',candy:'*can.dy',pizza:'*piz.za',hamburger:'*ham.bur.ger',chicken:'*chick.en',honey:'*hon.ey',sandwich:'*sand.wich',
@@ -415,7 +416,7 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 20:20';
+const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 20:25';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
@@ -605,7 +606,7 @@ R.choose=()=>{const id=S.choose[S.ci],o=W[id];if(o.f){S.lock=false;
 
 R.type=()=>{const redo=S.ti>=S.type.length;const id=redo?S.redo[S.ti-S.type.length]:S.type[S.ti],o=W[id];S.free=!redo&&isLeech(id)?1:0;S.hint=S.free;S.tries=0;S.lock=false;S.maxh=S.free+(norm(o.w).length<=3?1:2);
   const total=S.type.length+S.redo.length;
-  app.innerHTML=`${topbar(S.practice?'💪 ฝึกเพิ่ม':redo?'3 · พิมพ์ตามอีกรอบ':'3 · พิมพ์คำ',S.ti,total)}<div class="card stage">${o.cz?`<div class="sen">${SEN(o)}</div>${TH(o)}`:`<div class="pic sm">${P(o)}</div>`}
+  app.innerHTML=`${topbar(S.practice?'💪 ฝึกเพิ่ม':redo?'3 · พิมพ์ตามอีกรอบ':'3 · พิมพ์คำ',S.ti,total)}<div class="card stage">${o.cz?`<div class="sen">${SEN(o)}</div>${st.nth?THT(o):TH(o)}`:`<div class="pic sm">${P(o)}</div>`}
   ${S.free?'<p class="tfont" style="margin:0">คำดื้อ: ให้ตัวแรกฟรี 💪</p>':''}${redo?`<p class="tfont">คำนี้เมื่อกี้พลาด ลองพิมพ์อีกครั้ง (${o.t})</p>`:''}
   ${o.f?`<p class="tfont" style="margin:0">พิมพ์ให้ครบ 3 ช่อง</p><div class="row c" style="gap:6px;flex-wrap:nowrap;width:100%;max-width:440px">${['V1','V2','V3'].map((l,i)=>`<input id="vf${i}" class="ans" style="font-size:20px;padding:8px 4px;min-width:0" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="${i<2?'next':'done'}" aria-label="${l}" placeholder="${l}">`).join('')}</div><input id="ans" type="hidden">`:`<div class="slots" id="slots"></div>
   <input id="ans" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำภาษาอังกฤษ" placeholder="type here">`}
