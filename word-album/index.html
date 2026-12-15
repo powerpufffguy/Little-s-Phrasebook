@@ -80,7 +80,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 17:20</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 18:55</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -415,7 +415,7 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 17:20';
+const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 18:55';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
@@ -568,7 +568,7 @@ R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount
   <div class="tabs"><button data-act="prac">💪 ฝึกเพิ่ม</button><button data-act="chal">⏱ Challenge</button><button data-act="sum">📊 สรุปผล</button><button data-act="set">⚙️ ตั้งค่า</button></div>`};
 
 const CAPMAX=80,effCap=()=>Math.min(CAPMAX,quota()+(dayo().b|0));
-function newCount(due){const bl=due.length,d=dayo();let base=bl>30?0:bl>15?4:8;if(st.ap){const left=Math.max(0,quota()-d.n),rl=Math.max(1,5-d.r);base=Math.min(12,Math.ceil(left/rl));if(bl>60)base=Math.min(base,5)}
+function newCount(due){const bl=due.length,d=dayo();let base=bl>30?0:bl>15?4:8;if(st.ap){const left=Math.max(0,effCap()-d.n),rl=Math.max(1,5-d.r);base=Math.min(12,Math.ceil(left/rl));if(bl>60)base=Math.min(base,5)}
   const MINNEW=10;if(d.n<MINNEW)base=Math.max(base,Math.min(5,MINNEW-d.n));return Math.max(0,Math.min(base,effCap()-d.n))}
 const REVN=25;
 function startSession(){const all=dueList(),due=all.slice(0,REVN);const nw=newList(newCount(all));
