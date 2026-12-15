@@ -76,7 +76,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 15:50</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 16:40</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -411,7 +411,7 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 15:50';
+const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 16:40';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
@@ -448,7 +448,7 @@ const isLeech=id=>ws(id)&&ws(id).w>=3&&ws(id).b<=1;
 const dayo=()=>{if(!st.day||st.day.d!==today())st.day={d:today(),c:0,r:0,n:0,k:2};if(st.day.k!==2){if(st.lv||st.vb)st.day.n=Math.min(st.day.n,Object.keys(st.words).filter(id=>/^(m6|vb)-/.test(id)).length);st.day.k=2}if(!st.cap)st.cap=30;if(!st.start)st.start=Object.keys(st.words).length?'2026-12-13':today();if(st.ap&&!st.day.g)st.day.g=apNeed(st.day.n|0);return st.day};
 const AP_GOAL=1200,AP_END='2027-01-25';
 function apLeft(){return Math.max(0,Math.round((new Date(AP_END)-new Date(today()))/864e5)+1)}
-function apNeed(nToday){const left=apLeft();if(!left)return st.cap||30;const seen=ORDER.filter(id=>st.words[id]&&!/^vb-/.test(id)).length-nToday;return Math.max(10,Math.min(80,Math.ceil(Math.max(0,AP_GOAL-seen)/left)))}
+function apNeed(nToday){const w=st.wk,acc=w&&w.n>=20?w.c/w.n:.75;return Math.max(10,Math.min(30,Math.round(5*25/(4/Math.max(.3,acc)))))}
 const quota=()=>{const d=dayo();return st.ap&&d.g?d.g:(st.cap||30)};
 const streakNow=()=>{const s=st.streak;return(s.last===today()||s.last===addDays(-1))?s.n:0};
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
@@ -464,7 +464,7 @@ function grade(id,r){if(!st.words[id]&&!(isVb(id)&&st.words[VSIB(id)])){dayo().n
   if(S){S.combo=r==='good'?(S.combo|0)+1:0;if(S.combo>(st.cb|0))st.cb=S.combo}
   if(r==='good'){const was=s.b;s.b=Math.min(5,s.b+1);if(was<5&&s.b===5)earn(2);s.c++;st.tc++;dayo().c++}
   else if(r==='ok'){s.b=Math.max(1,s.b);s.c++;st.th=(st.th|0)+1}
-  else{s.b=1;s.w++;st.tw++}
+  else{s.b=Math.max(1,s.b-1);s.w++;st.tw++}
   s.due=s.b>=5?RETIRED:addDays(INT[s.b]);save()}
 function logErr(id,t,v,o){const s=st.words[id];if(!s)return;s.x=(s.x||[]).concat([{t,v:String(v).slice(0,30),d:today(),o}]).slice(-5)}
 function classify(id,input){const v=norm(input),w=norm(W[id].w);if(!v)return{t:'f'};
@@ -542,10 +542,10 @@ R.style=()=>{const c=st.coin|0,r=rankOf(c),z=cz();wkRoll();const w=st.wk,acc=w.n
   <p class="note tfont">🥉 70% · 🥈 85% · 🥇 95% (อย่างน้อย 30 ข้อ) · รีเซ็ตทุกวันจันทร์ · คอมโบสูงสุด 🔥×${st.cb|0}</p></div>`};
 R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
   if(due.length>12&&!dy.x){dy.x=1;save()}
-  const capDone=dy.n>=quota()&&!due.length&&dy.r>0;let RG=capDone?Math.min(dy.r,dy.x?5:4):(dy.x?5:4);if(st.ap&&dy.n<quota()&&nw.length)RG=Math.max(RG,dy.r+1);const RG0=RG;if(due.length)RG=Math.max(RG,Math.min(8,dy.r+Math.ceil(due.length/12)));if(dy.n<10&&nw.length)RG=Math.max(RG,dy.r+1);const bigBL=RG>RG0;RG=Math.min(RG,8);const done=dy.r>=RG;
+  const capDone=dy.n>=quota()&&!due.length&&dy.r>0;const RG=capDone?Math.min(dy.r,5):5;const done=dy.r>=RG;
   app.innerHTML=`${!st.sync&&!RO?`<div class="card" style="margin-bottom:14px;border-color:var(--acc)"><h2 style="margin:0 0 6px">🔑 ใส่รหัสของน้องก่อน</h2><p class="note tfont" style="margin:0 0 8px">รหัสคือส่วนท้ายลิงก์ที่ครูส่งให้ (หลังเครื่องหมาย #) เช่น salma-xxxxxxxxxx ใส่ครั้งเดียว แล้วข้อมูลจะซิงค์ให้เอง</p><div class="row"><input id="jin" class="grow" placeholder="ชื่อ-รหัส" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="รหัสซิงค์" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)"><button class="pri" data-act="hjoin">เชื่อม</button></div><p id="jm" class="note tfont"></p></div>`:''}<section class="hero"><div class="card today"><div><h2>${done?'ภารกิจวันนี้เสร็จแล้ว! 🎉':'ภารกิจวันนี้: เล่น '+RG+' รอบ'}</h2>
   <div style="font-size:34px;letter-spacing:6px;line-height:1.2;margin:4px 0" aria-label="เล่นแล้ว ${dy.r} จาก ${RG} รอบ">${Array.from({length:RG},(_,i)=>i<dy.r?'🟢':'⚪').join('')}${dy.r>RG?`<span style="font-size:22px;font-weight:800;letter-spacing:0;color:var(--ok);vertical-align:middle"> +${dy.r-RG}</span>`:''}${'🟡'.repeat((dy.b|0)/10)}${dy.n>=effCap()&&effCap()<CAPMAX&&!due.length?'<span style="opacity:.3" title="โบนัสถัดไป">🟡</span>':''}</div>
-  <p class="tfont" style="margin:0;font-weight:500">${done?'เก่งมาก! เล่นเพิ่มได้ถ้ายังมีแรง':'เหลืออีก '+(RG-dy.r)+' รอบ'+(RG>(dy.x?5:4)?(bigBL?' (คำทบทวนค้างเยอะ เลยเพิ่มรอบ)':' (คำใหม่ยังไม่ครบ เลยเพิ่มรอบ)'):dy.x?' (วันนี้คำทบทวนเยอะ เลยเพิ่มเป็น 5 รอบ)':'')} · รอบถัดไป: คำใหม่ ${nw.length} · ทบทวน ${Math.min(due.length,12)}</p>
+  <p class="tfont" style="margin:0;font-weight:500">${done?'เก่งมาก! เล่นเพิ่มได้ถ้ายังมีแรง':'เหลืออีก '+(RG-dy.r)+' รอบ'} · รอบถัดไป: คำใหม่ ${nw.length} · ทบทวน ${Math.min(due.length,25)}</p>
   <p class="mute tfont" style="margin:2px 0 0">วันนี้ตอบถูก ${dy.c} ครั้ง · คำใหม่ ${dy.n}/${effCap()}${st.ap?' (เป้าสอบ · เหลือ '+apLeft()+' วัน)':''}${dy.n>=effCap()&&effCap()<CAPMAX&&!due.length?' · 🟡 เล่นให้ถูก 90% ปลดคำใหม่ +10':''}${due.length>12?' · มีคำรอทบทวนค้าง '+due.length+' คำ (คำใหม่จะลดลงจนกว่าจะเคลียร์)':''}</p></div>
   <div class="big-n" aria-label="streak">🔥${streakNow()}</div></div>
   <button class="pri" data-act="start" style="font-size:22px;min-height:64px">${playedToday?'เล่นอีกรอบ':'เริ่มเล่น'}</button></section>
@@ -564,13 +564,14 @@ R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount
   <div class="tabs"><button data-act="prac">💪 ฝึกเพิ่ม</button><button data-act="chal">⏱ Challenge</button><button data-act="sum">📊 สรุปผล</button><button data-act="set">⚙️ ตั้งค่า</button></div>`};
 
 const CAPMAX=80,effCap=()=>Math.min(CAPMAX,quota()+(dayo().b|0));
-function newCount(due){const bl=due.length,d=dayo();let base=bl>30?0:bl>15?4:8;if(st.ap){const left=Math.max(0,quota()-d.n),rl=Math.max(1,(d.x?5:4)-d.r);base=Math.min(12,Math.ceil(left/rl));if(bl>30)base=Math.min(base,5)}
+function newCount(due){const bl=due.length,d=dayo();let base=bl>30?0:bl>15?4:8;if(st.ap){const left=Math.max(0,quota()-d.n),rl=Math.max(1,5-d.r);base=Math.min(12,Math.ceil(left/rl));if(bl>60)base=Math.min(base,5)}
   const MINNEW=10;if(d.n<MINNEW)base=Math.max(base,Math.min(5,MINNEW-d.n));return Math.max(0,Math.min(base,effCap()-d.n))}
-function startSession(){const all=dueList(),due=all.slice(0,12);const nw=newList(newCount(all));
+const REVN=25;
+function startSession(){const all=dueList(),due=all.slice(0,REVN);const nw=newList(newCount(all));
   if(!due.length&&!nw.length){const capped=dayo().n>=effCap();if(capped)return startPractice();app.innerHTML=`<div class="card stage"><h2>${capped?'วันนี้เรียนคำใหม่ครบ '+effCap()+' คำแล้ว!':'ทบทวนครบหมดแล้ว!'}</h2><p class="tfont">${capped?(effCap()<CAPMAX?'อยากได้คำใหม่เพิ่ม? เล่น 💪 ฝึกเพิ่ม ให้ถูก 90% ขึ้นไป ปลดคำใหม่ +10':'เก่งมาก ครบเพดานวันนี้แล้ว พรุ่งนี้มีคำใหม่อีก'):'ยังไม่มีคำใหม่ให้เรียน'} ถ้ายังมีแรง ไปฝึกเพิ่มหรือเล่น Challenge ได้</p><div class="row c"><button data-act="home">กลับหน้าแรก</button><button data-act="prac">💪 ฝึกเพิ่ม</button><button class="pri" data-act="chal">Challenge</button></div></div>`;return}
   save();
-  const lc=due.filter(isLeech),ch=shuf([...nw,...lc]);
-  S={nw:[...nw,...lc],nnew:nw.length,learn:0,choose:ch,ci:0,type:shuf([...nw,...due]),ti:0,res:{},redo:[],hint:0,tries:0,lock:false};
+  const lc=due.filter(isLeech),mc=due.filter(id=>!W[id].f&&ws(id)&&ws(id).b===3&&!lc.includes(id)),typ=due.filter(id=>!mc.includes(id)),ch=[...shuf([...nw,...lc]),...shuf(mc)];
+  S={mcq:new Set(mc),mcd:new Set(),nw:[...nw,...lc],nnew:nw.length,learn:0,choose:ch,ci:0,type:shuf([...nw,...typ]),ti:0,res:{},redo:[],hint:0,tries:0,lock:false};
   view=nw.length?'learn':(ch.length?'choose':'type');R[view]()}
 function startPractice(){const seen=ORDER.filter(id=>ws(id));
   if(!seen.length){app.innerHTML=`<div class="card stage"><h2>💪 ฝึกเพิ่ม</h2><p class="tfont">ยังไม่มีคำที่เรียนแล้ว เล่นรอบปกติก่อนนะ</p><button data-act="home">กลับหน้าแรก</button></div>`;return}
@@ -616,7 +617,7 @@ R.done=()=>{const r=Object.values(S.res),good=r.filter(x=>x==='good').length;
   const t=today(),s=st.streak;if(s.last!==t){s.n=s.last===addDays(-1)?s.n+1:1;s.last=t}st.sessions++;dayo().r++;let bonus=false;const c0=st.coin|0,rk0=rankOf(c0);{const d=dayo();if(r.length>=5&&good/r.length>=.9&&!dueList().length&&d.n>=effCap()&&effCap()<CAPMAX){d.b=(d.b|0)+10;bonus=true;earn(5)}
     if((d.rc|0)<4){d.rc=(d.rc|0)+1;earn(2)}if(!d.q&&d.n>=quota()){d.q=1;earn(10)}
     if(s.last===t&&[3,7,14,21,28,35,42].includes(s.n)&&d.sk!==s.n){d.sk=s.n;earn(s.n>=14?30:s.n>=7?20:10)}}
-  {wkRoll();const nw=new Set(S.nw||[]);Object.entries(S.res).forEach(([id,v])=>{if(nw.has(id))return;st.wk.n++;if(v==='good')st.wk.c++})}
+  {wkRoll();const nw=new Set(S.nw||[]);Object.entries(S.res).forEach(([id,v])=>{if(nw.has(id)||(S.mcq&&S.mcq.has(id)))return;st.wk.n++;if(v==='good')st.wk.c++})}
   {const d=dayo();d.lg=(d.lg||[]).concat([[S.nnew|0,Object.keys(S.res).length,good,S.practice?1:0]]).slice(-20)}
   const gained=(st.coin|0)-c0,rkUp=rankOf(st.coin)>rk0;checkUnlock();save();head();
   app.innerHTML=`<div class="card stage"><h2>จบรอบแล้ว! 🎉</h2><div class="score">${good}/${r.length}</div><p class="tfont">ตอบถูกเองโดยไม่ใช้ตัวช่วย</p>${gained?`<p class="tfont" style="font-weight:700">+${gained} 🪙${rkUp?` · 🎉 ปลดล็อก ${RANKS[rankOf(st.coin)].n} แล้ว!`:''}</p>`:''}${bonus?'<p class="tfont" style="font-weight:700;color:var(--ok)">🔓 แม่นมาก! ปลดคำใหม่เพิ่ม +10 คำ</p>':''}
@@ -784,10 +785,10 @@ function act(a,el,gave){
     return fb('b',`คำตอบคือ <b>${esc(o.w)}</b> — ${why}<div class="tfont" style="margin-top:4px">${o.f.map(esc).join(' – ')}</div>`,'cnext')}
   if(a==='pick'){if(S.lock)return;S.lock=true;const id=S.choose[S.ci],ok=el.dataset.id===id;
     document.querySelectorAll('.opts button').forEach(b=>{if(b.dataset.id===id)b.classList.add('good');else if(b===el)b.classList.add('bad')});
-    say(W[id].w);if(ok)return setTimeout(()=>act('cnext'),700);
-    if(!S.choose.slice(S.ci+1).includes(id))S.choose.push(id);
+    say(W[id].w);if(S.mcq&&S.mcq.has(id)&&!S.mcd.has(id)){S.mcd.add(id);const r=ok?'good':'bad';grade(id,r);S.res[id]=r;if(!ok)return fb('b',`ยังไม่ใช่ — คำนี้คือ <span class="tfont">${W[id].t}</span> · ลดลง 1 กล่อง`,'cnext')}if(ok)return setTimeout(()=>act('cnext'),700);
+    if(!(S.mcq&&S.mcq.has(id))&&!S.choose.slice(S.ci+1).includes(id))S.choose.push(id);
     return fb('b',`ยังไม่ใช่ — คำนี้คือ <span class="tfont">${W[id].t}</span>`,'cnext')}
-  if(a==='cnext'){S.ci++;if(S.ci<S.choose.length)return R.choose();view='type';return R.type()}
+  if(a==='cnext'){S.ci++;if(S.ci<S.choose.length)return R.choose();if(!S.type.length)return go('done');view='type';return R.type()}
   if(a==='hint'){if(S.lock)return;const o=W[curType()];if(S.hint<S.maxh){S.hint++;slots(o.w,S.hint)}document.getElementById('hl').textContent=S.maxh-S.hint;if(S.hint>=S.maxh)el.disabled=true;document.getElementById('ans').focus();return}
   if(a==='giveup'){if(S.lock)return;document.getElementById('ans').value='';[0,1,2].forEach(i=>{const x=document.getElementById('vf'+i);if(x)x.value=''});return act('submit',null,true)}
   if(a==='submit'){if(S.lock)return;const id=curType(),o=W[id],inp=document.getElementById('ans'),vf=o.f?[0,1,2].map(i=>document.getElementById('vf'+i)):null;if(vf){const e=vf.find(x=>!x.value.trim());if(e&&!gave)return e.focus();inp.value=vf.map(x=>x.value.trim()).join(' – ')}const v=inp.value;if(!v.trim()&&!gave)return inp.focus();
@@ -803,7 +804,7 @@ function act(a,el,gave){
     if(cl.t==='s')why=`<p class="tfont" style="margin:4px 0">สะกดผิด — น้องพิมพ์ <span class="diff" style="font-size:22px">${diffHTML(norm(v),norm(o.w))}</span></p>`;
     else if(cl.t==='v')why=`<p class="tfont" style="margin:4px 0">น้องพิมพ์: ${vf.map((x,i)=>norm(x.value)===norm(o.f[i])?esc(x.value)+' ✅':'<s>'+esc(x.value)+'</s> ❌').join(' – ')}</p>`;
     else if(cl.t==='c'){const x=W[cl.o];why=`<p class="tfont" style="margin:4px 0">สับสนกับอีกคำ ระวังนะ:</p><div class="pair"><div><span class="e">${P(o)}</span>${esc(o.w)}</div><div><span class="e">${P(x)}</span>${esc(x.w)}</div></div>`}
-    return fb('b',`คำตอบคือ <span class="tfont">(${o.t})</span>${o.f?VBL(o):`<div class="word" style="font-size:36px">${sw(o)}</div>`}${why}<span class="tfont" style="font-weight:400">${redo?'จำตัวสะกดไว้ เดี๋ยวพรุ่งนี้มาเจออีก':'กลับไป Box 1 · ท้ายรอบจะให้พิมพ์อีกครั้ง'}</span>`,'tnext')}
+    return fb('b',`คำตอบคือ <span class="tfont">(${o.t})</span>${o.f?VBL(o):`<div class="word" style="font-size:36px">${sw(o)}</div>`}${why}<span class="tfont" style="font-weight:400">${redo?'จำตัวสะกดไว้ เดี๋ยวพรุ่งนี้มาเจออีก':'ลดลง 1 กล่อง · ท้ายรอบจะให้พิมพ์อีกครั้ง'}</span>`,'tnext')}
   if(a==='tnext'){S.ti++;if(S.ti<S.type.length+S.redo.length)return R.type();return go('done')}
   if(a==='cgo'){view='chal';return chalRun()}
   if(a==='cskip'){document.getElementById('cfb').textContent='ข้าม: '+W[C.q[C.i%C.q.length]].w;return cNext()}
