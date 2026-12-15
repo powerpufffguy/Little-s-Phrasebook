@@ -80,7 +80,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--pr,var(--acc));border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 20:10</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 20:20</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -415,7 +415,7 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 20:10';
+const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 20:20';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
@@ -464,7 +464,7 @@ const norm=s=>s.toLowerCase().replace(/[’'.!?]/g,'').trim().replace(/\s+/g,' '
 const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
 const check=(id,input)=>{const v=norm(input),o=W[id],all=[o.w,...o.alts];if(all.some(x=>norm(x)===v))return'ok';if(v.length>=3&&o.w.length>=4&&lev(v,norm(o.w))<=1)return'almost';return'no'};
 const VSIB=id=>id.replace(/:([23])$/,(m,d)=>d==='2'?':3':':2'),isVb=id=>/^vb-/.test(id);
-function markA(id){const dd=dayo();dd.a=dd.a||[];if(!dd.a.includes(id)){dd.a.push(id);if(dd.a.length>600)dd.a.shift()}}
+function markA(id){const dd=dayo();dd.a=dd.a||[];const i=dd.a.indexOf(id);if(i>=0)dd.a.splice(i,1);dd.a.push(id);if(dd.a.length>600)dd.a.shift()}
 function grade(id,r){markA(id);if(!st.words[id]&&!(isVb(id)&&st.words[VSIB(id)])){dayo().n++;if(isVb(id))dayo().v=(dayo().v|0)+1}const s=st.words[id]||(st.words[id]={b:0,c:0,w:0});
   if(S){S.combo=r==='good'?(S.combo|0)+1:0;if(S.combo>(st.cb|0))st.cb=S.combo}
   if(r==='good'){const was=s.b;s.b=Math.min(5,s.b+1);if(was<5&&s.b===5)earn(2);s.c++;st.tc++;dayo().c++}
@@ -580,7 +580,7 @@ function startSession(){const all=dueList(),due=all.slice(0,REVN);const nw=newLi
   view=nw.length?'learn':(ch.length?'choose':'type');R[view]()}
 function startPractice(){const seen=ORDER.filter(id=>ws(id));
   if(!seen.length){app.innerHTML=`<div class="card stage"><h2>💪 ฝึกเพิ่ม</h2><p class="tfont">ยังไม่มีคำที่เรียนแล้ว เล่นรอบปกติก่อนนะ</p><button data-act="home">กลับหน้าแรก</button></div>`;return}
-  const A=new Set(dayo().a||[]),seenN=id=>(ws(id).c|0)+(ws(id).w|0),srt=a=>a.sort((x,y)=>seenN(x)-seenN(y)||box(x)-box(y)||ws(y).w-ws(x).w),fresh=srt(seen.filter(id=>!A.has(id))),old=srt(seen.filter(id=>A.has(id)));const pick=shuf(fresh.slice(0,20)).slice(0,10).concat(old).slice(0,10);
+  const A=new Set(dayo().a||[]),seenN=id=>(ws(id).c|0)+(ws(id).w|0),srt=a=>a.sort((x,y)=>seenN(x)-seenN(y)||box(x)-box(y)||ws(y).w-ws(x).w),fresh=srt(seen.filter(id=>!A.has(id))),AL=dayo().a||[],old=seen.filter(id=>A.has(id)).sort((x,y)=>AL.indexOf(x)-AL.indexOf(y));const pick=shuf(fresh.slice(0,20)).slice(0,10).concat(old).slice(0,10);
   S={a0:A,nw:[],learn:0,choose:[],ci:0,type:pick,ti:0,res:{},redo:[],hint:0,tries:0,lock:false,practice:true};view='type';R.type()}
 function topbar(label,i,n){return`<div class="top"><span class="step tfont">${label}${S&&S.combo>=3?`<span class="combo">🔥×${S.combo}</span>`:''}</span><div class="bar"><i style="width:${n?i/n*100:0}%"></i></div><button data-act="home" aria-label="ออก" style="min-height:40px;padding:4px 12px">✕</button></div>`}
 
