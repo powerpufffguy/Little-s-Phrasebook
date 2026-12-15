@@ -76,7 +76,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 01:40</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 15:50</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -411,7 +411,7 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 01:40';
+const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 15:50';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
@@ -422,13 +422,13 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
-  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,n:o.day.n|0,x:o.day.x|0,k:o.day.k|0,b:o.day.b|0,v:o.day.v|0,rc:o.day.rc|0,q:o.day.q|0,sk:o.day.sk|0,g:o.day.g|0};return n}
+  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,n:o.day.n|0,x:o.day.x|0,k:o.day.k|0,b:o.day.b|0,v:o.day.v|0,lg:Array.isArray(o.day.lg)?o.day.lg.slice(-20):[],rc:o.day.rc|0,q:o.day.q|0,sk:o.day.sk|0,g:o.day.g|0};return n}
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
   m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!b.vb;m.ap=!!b.ap;m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.start=[a.start,b.start].filter(Boolean).sort()[0]||'';m.ver=a.ver||b.ver||'';m.coin=mx('coin');m.cb=mx('cb');m.rk=mx('rk');{const ca=+a.czt||0,cbt=+b.czt||0;m.cz=cbt>ca?b.cz:a.cz;m.czt=Math.max(ca,cbt)}{const wa=a.wk||{},wb=b.wk||{};m.wk=wa.k===wb.k?{k:wa.k,c:Math.max(wa.c|0,wb.c|0),n:Math.max(wa.n|0,wb.n|0)}:((wa.k||'')>(wb.k||'')?wa:wb);const la=a.lw||{},lb=b.lw||{};m.lw=(la.k||'')>=(lb.k||'')?la:lb}m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
-  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),v:Math.max(da.v|0,db.v|0),rc:Math.max(da.rc|0,db.rc|0),q:Math.max(da.q|0,db.q|0),sk:Math.max(da.sk|0,db.sk|0),g:Math.max(da.g|0,db.g|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
+  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),v:Math.max(da.v|0,db.v|0),lg:((da.lg||[]).length>=(db.lg||[]).length?da.lg:db.lg)||[],rc:Math.max(da.rc|0,db.rc|0),q:Math.max(da.q|0,db.q|0),sk:Math.max(da.sk|0,db.sk|0),g:Math.max(da.g|0,db.g|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
 const canSync=()=>SB_URL.startsWith('https://')&&SB_KEY.length>20&&st.sync;
 async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{}),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t&&t!=='null'?JSON.parse(t):null}
@@ -542,10 +542,10 @@ R.style=()=>{const c=st.coin|0,r=rankOf(c),z=cz();wkRoll();const w=st.wk,acc=w.n
   <p class="note tfont">🥉 70% · 🥈 85% · 🥇 95% (อย่างน้อย 30 ข้อ) · รีเซ็ตทุกวันจันทร์ · คอมโบสูงสุด 🔥×${st.cb|0}</p></div>`};
 R.home=()=>{const LR=learning().map(c=>c.id),due=dueList(),dy=dayo(),nn=newCount(due),nw=newList(nn);const playedToday=st.streak.last===today();
   if(due.length>12&&!dy.x){dy.x=1;save()}
-  const capDone=dy.n>=quota()&&!due.length&&dy.r>0;let RG=capDone?Math.min(dy.r,dy.x?5:4):(dy.x?5:4);if(st.ap&&dy.n<quota()&&nw.length)RG=Math.max(RG,dy.r+1);const RG0=RG;if(due.length)RG=Math.max(RG,Math.min(8,dy.r+Math.ceil(due.length/12)));if(dy.n<10&&nw.length)RG=Math.max(RG,dy.r+1);const bigBL=RG>RG0;const done=dy.r>=RG;
+  const capDone=dy.n>=quota()&&!due.length&&dy.r>0;let RG=capDone?Math.min(dy.r,dy.x?5:4):(dy.x?5:4);if(st.ap&&dy.n<quota()&&nw.length)RG=Math.max(RG,dy.r+1);const RG0=RG;if(due.length)RG=Math.max(RG,Math.min(8,dy.r+Math.ceil(due.length/12)));if(dy.n<10&&nw.length)RG=Math.max(RG,dy.r+1);const bigBL=RG>RG0;RG=Math.min(RG,8);const done=dy.r>=RG;
   app.innerHTML=`${!st.sync&&!RO?`<div class="card" style="margin-bottom:14px;border-color:var(--acc)"><h2 style="margin:0 0 6px">🔑 ใส่รหัสของน้องก่อน</h2><p class="note tfont" style="margin:0 0 8px">รหัสคือส่วนท้ายลิงก์ที่ครูส่งให้ (หลังเครื่องหมาย #) เช่น salma-xxxxxxxxxx ใส่ครั้งเดียว แล้วข้อมูลจะซิงค์ให้เอง</p><div class="row"><input id="jin" class="grow" placeholder="ชื่อ-รหัส" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="รหัสซิงค์" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)"><button class="pri" data-act="hjoin">เชื่อม</button></div><p id="jm" class="note tfont"></p></div>`:''}<section class="hero"><div class="card today"><div><h2>${done?'ภารกิจวันนี้เสร็จแล้ว! 🎉':'ภารกิจวันนี้: เล่น '+RG+' รอบ'}</h2>
   <div style="font-size:34px;letter-spacing:6px;line-height:1.2;margin:4px 0" aria-label="เล่นแล้ว ${dy.r} จาก ${RG} รอบ">${Array.from({length:RG},(_,i)=>i<dy.r?'🟢':'⚪').join('')}${dy.r>RG?`<span style="font-size:22px;font-weight:800;letter-spacing:0;color:var(--ok);vertical-align:middle"> +${dy.r-RG}</span>`:''}${'🟡'.repeat((dy.b|0)/10)}${dy.n>=effCap()&&effCap()<CAPMAX&&!due.length?'<span style="opacity:.3" title="โบนัสถัดไป">🟡</span>':''}</div>
-  <p class="tfont" style="margin:0;font-weight:500">${done?'เก่งมาก! เล่นเพิ่มได้ถ้ายังมีแรง':'เหลืออีก '+(RG-dy.r)+' รอบ'+(bigBL?' (คำทบทวนค้างเยอะ เลยเพิ่มรอบให้เคลียร์ทัน)':dy.x?' (วันนี้คำทบทวนเยอะ เลยเพิ่มเป็น 5 รอบ)':'')+(st.ap&&dy.n<quota()&&nw.length&&dy.r>=(dy.x?5:4)?' (คำใหม่ยังไม่ครบโควตา เลยเพิ่มรอบ)':'')} · รอบถัดไป: คำใหม่ ${nw.length} · ทบทวน ${Math.min(due.length,12)}</p>
+  <p class="tfont" style="margin:0;font-weight:500">${done?'เก่งมาก! เล่นเพิ่มได้ถ้ายังมีแรง':'เหลืออีก '+(RG-dy.r)+' รอบ'+(RG>(dy.x?5:4)?(bigBL?' (คำทบทวนค้างเยอะ เลยเพิ่มรอบ)':' (คำใหม่ยังไม่ครบ เลยเพิ่มรอบ)'):dy.x?' (วันนี้คำทบทวนเยอะ เลยเพิ่มเป็น 5 รอบ)':'')} · รอบถัดไป: คำใหม่ ${nw.length} · ทบทวน ${Math.min(due.length,12)}</p>
   <p class="mute tfont" style="margin:2px 0 0">วันนี้ตอบถูก ${dy.c} ครั้ง · คำใหม่ ${dy.n}/${effCap()}${st.ap?' (เป้าสอบ · เหลือ '+apLeft()+' วัน)':''}${dy.n>=effCap()&&effCap()<CAPMAX&&!due.length?' · 🟡 เล่นให้ถูก 90% ปลดคำใหม่ +10':''}${due.length>12?' · มีคำรอทบทวนค้าง '+due.length+' คำ (คำใหม่จะลดลงจนกว่าจะเคลียร์)':''}</p></div>
   <div class="big-n" aria-label="streak">🔥${streakNow()}</div></div>
   <button class="pri" data-act="start" style="font-size:22px;min-height:64px">${playedToday?'เล่นอีกรอบ':'เริ่มเล่น'}</button></section>
@@ -617,6 +617,7 @@ R.done=()=>{const r=Object.values(S.res),good=r.filter(x=>x==='good').length;
     if((d.rc|0)<4){d.rc=(d.rc|0)+1;earn(2)}if(!d.q&&d.n>=quota()){d.q=1;earn(10)}
     if(s.last===t&&[3,7,14,21,28,35,42].includes(s.n)&&d.sk!==s.n){d.sk=s.n;earn(s.n>=14?30:s.n>=7?20:10)}}
   {wkRoll();const nw=new Set(S.nw||[]);Object.entries(S.res).forEach(([id,v])=>{if(nw.has(id))return;st.wk.n++;if(v==='good')st.wk.c++})}
+  {const d=dayo();d.lg=(d.lg||[]).concat([[S.nnew|0,Object.keys(S.res).length,good,S.practice?1:0]]).slice(-20)}
   const gained=(st.coin|0)-c0,rkUp=rankOf(st.coin)>rk0;checkUnlock();save();head();
   app.innerHTML=`<div class="card stage"><h2>จบรอบแล้ว! 🎉</h2><div class="score">${good}/${r.length}</div><p class="tfont">ตอบถูกเองโดยไม่ใช้ตัวช่วย</p>${gained?`<p class="tfont" style="font-weight:700">+${gained} 🪙${rkUp?` · 🎉 ปลดล็อก ${RANKS[rankOf(st.coin)].n} แล้ว!`:''}</p>`:''}${bonus?'<p class="tfont" style="font-weight:700;color:var(--ok)">🔓 แม่นมาก! ปลดคำใหม่เพิ่ม +10 คำ</p>':''}
   <div class="stats" style="width:100%"><div class="stat"><div class="n">🔥${st.streak.n}</div><div class="l">วันติดกัน</div></div><div class="stat"><div class="n">⭐${mastered()}</div><div class="l">จำได้จริง (Box 5)</div></div><div class="stat"><div class="n">${S.nnew|0}</div><div class="l">คำใหม่รอบนี้</div></div></div>
