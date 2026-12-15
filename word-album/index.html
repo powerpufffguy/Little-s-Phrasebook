@@ -80,7 +80,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--pr,var(--acc));border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 21:05</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 15 ธ.ค. 69 · 21:10</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -416,7 +416,7 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 21:05';
+const RO=location.hash==='#teacher'||PV;const APPV='15 ธ.ค. 69 · 21:10';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
@@ -427,13 +427,13 @@ function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='obje
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
-  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,pr:o.day.pr|0,n:o.day.n|0,x:o.day.x|0,k:o.day.k|0,b:o.day.b|0,v:o.day.v|0,lg:Array.isArray(o.day.lg)?o.day.lg.slice(-20):[],a:Array.isArray(o.day.a)?o.day.a.filter(x=>typeof x==='string').slice(-600):[],rc:o.day.rc|0,q:o.day.q|0,sk:o.day.sk|0,g:o.day.g|0};return n}
+  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,pr:o.day.pr|0,fx:o.day.fx|0,n:o.day.n|0,x:o.day.x|0,k:o.day.k|0,b:o.day.b|0,v:o.day.v|0,lg:Array.isArray(o.day.lg)?o.day.lg.slice(-20):[],a:Array.isArray(o.day.a)?o.day.a.filter(x=>typeof x==='string').slice(-600):[],rc:o.day.rc|0,q:o.day.q|0,sk:o.day.sk|0,g:o.day.g|0};return n}
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
   m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!b.vb;m.ap=!!b.ap;m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.start=[a.start,b.start].filter(Boolean).sort()[0]||'';m.ver=a.ver||b.ver||'';m.coin=mx('coin');m.cb=mx('cb');m.rk=mx('rk');{const ca=+a.czt||0,cbt=+b.czt||0;m.cz=cbt>ca?b.cz:a.cz;m.czt=Math.max(ca,cbt)}{const wa=a.wk||{},wb=b.wk||{};m.wk=wa.k===wb.k?{k:wa.k,c:Math.max(wa.c|0,wb.c|0),n:Math.max(wa.n|0,wb.n|0)}:((wa.k||'')>(wb.k||'')?wa:wb);const la=a.lw||{},lb=b.lw||{};m.lw=(la.k||'')>=(lb.k||'')?la:lb}m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
-  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),r:Math.max(da.r,db.r),pr:Math.max(da.pr|0,db.pr|0),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),v:Math.max(da.v|0,db.v|0),lg:((da.lg||[]).length>=(db.lg||[]).length?da.lg:db.lg)||[],a:[...new Set([...(da.a||[]),...(db.a||[])])].slice(-600),rc:Math.max(da.rc|0,db.rc|0),q:Math.max(da.q|0,db.q|0),sk:Math.max(da.sk|0,db.sk|0),g:Math.max(da.g|0,db.g|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
+  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),...((db.fx|0)>(da.fx|0)?{r:db.r,pr:db.pr|0,fx:db.fx}:(da.fx|0)>(db.fx|0)?{r:da.r,pr:da.pr|0,fx:da.fx}:{r:Math.max(da.r,db.r),pr:Math.max(da.pr|0,db.pr|0),fx:da.fx|0}),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),v:Math.max(da.v|0,db.v|0),lg:((da.lg||[]).length>=(db.lg||[]).length?da.lg:db.lg)||[],a:[...new Set([...(da.a||[]),...(db.a||[])])].slice(-600),rc:Math.max(da.rc|0,db.rc|0),q:Math.max(da.q|0,db.q|0),sk:Math.max(da.sk|0,db.sk|0),g:Math.max(da.g|0,db.g|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
 const canSync=()=>SB_URL.startsWith('https://')&&SB_KEY.length>20&&st.sync;
 async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{}),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t&&t!=='null'?JSON.parse(t):null}
