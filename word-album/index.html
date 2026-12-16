@@ -80,7 +80,7 @@ h2{font-size:clamp(22px,5vw,30px);line-height:1.1;margin:0 0 6px}
 .bar i{display:block;height:100%;background:var(--pr,var(--acc));border-radius:99px;transition:width .3s}
 </style>
 <header>
-  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 16 ธ.ค. 69 · 22:00</div></div>
+  <div><h1><span id="hname"></span><br>Word Album</h1><div id="ver" style="font-size:13px;font-weight:700;color:var(--mute);margin-top:4px">อัปเดต 16 ธ.ค. 69 · 22:30</div></div>
   <div class="chips" id="chips"></div>
 </header>
 <script>(function(){try{var h=location.hash.slice(1),n='';if(h==='teacher')n="Teacher's";else if(h.indexOf('view:')===0){n=h.slice(5).split('-')[0].replace(/^./,function(x){return x.toUpperCase()})+"'s"}else{var r=JSON.parse(localStorage.getItem('lwa-v1')||'null');var c=(r&&r.sync)||(/^[a-z][a-z0-9]{0,15}-[a-z0-9]{6,40}$/.test(h)?h:'');n=(r&&r.name&&!(r.name==='Little'&&!/^little-/.test(c)))?r.name:(c?c.split('-')[0].replace(/^./,function(x){return x.toUpperCase()}):'');if(n)n+="'s"}document.getElementById('hname').textContent=n;document.title=(n?n+' ':'')+'Word Album'}catch(e){}})()</script>
@@ -419,24 +419,24 @@ const fresh=()=>({v:1,sync:'',name:'',th:0,words:{},active:'food',unlocked:['foo
 let st=fresh(),mem=null;
 try{const r=localStorage.getItem(KEY);if(r)st=Object.assign(fresh(),JSON.parse(r))}catch(e){}
 const PVC=(location.hash.match(/^#view:([a-z][a-z0-9]{0,15}-[a-z0-9]{6,40})$/)||[])[1]||'',PV=!!PVC;
-const RO=location.hash==='#teacher'||PV;const APPV='16 ธ.ค. 69 · 22:00';
+const RO=location.hash==='#teacher'||PV;const APPV='16 ธ.ค. 69 · 22:30';
 const DN=()=>{const n=st.name;if(n&&!(n==='Little'&&!/^little-/.test(st.sync||'')))return n;return(st.sync||'').split('-')[0].replace(/^./,c=>c.toUpperCase())};
 const save=(nosync)=>{if(RO)return;st.ver=APPV;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){mem=JSON.stringify(st)}if(!nosync)queueSync()};
 const SB_URL='https://aylnysavrlcpsqmxkjxw.supabase.co',SB_KEY='sb_publishable_Tvgi06MdMqFcou9H0em1bw_zft2ocuU';
 const DRE=/^\d{4}-\d\d-\d\d$/;
 function clean(o){const n=fresh();n.words={};const ow=(o&&typeof o.words==='object'&&o.words)||{};
   Object.keys(ow).forEach(k=>{const w=ow[k];if(W[k]&&w&&typeof w.b==='number'){const x=Array.isArray(w.x)?w.x.filter(e=>e&&'scf'.includes(e.t)&&typeof e.v==='string'&&DRE.test(e.d)).slice(-5).map(e=>({t:e.t,v:e.v.slice(0,30),d:e.d,o:typeof e.o==='string'&&W[e.o]?e.o:undefined})):[];n.words[k]={b:Math.max(0,Math.min(5,w.b|0)),c:w.c|0,w:w.w|0,due:DRE.test(w.due)?w.due:today(),x}}});
-  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.ap=!!o.ap;n.nth=!!o.nth;n.start=DRE.test(o.start||'')?o.start:'';n.ver=typeof o.ver==='string'?o.ver.slice(0,30):'';n.coin=o.coin|0;n.cb=o.cb|0;n.rk=o.rk|0;n.czt=+o.czt||0;n.cz=(o.cz&&typeof o.cz==='object')?{bg:String(o.cz.bg||''),pr:String(o.cz.pr||''),ac:String(o.cz.ac||''),ic:String(o.cz.ic||''),fr:String(o.cz.fr||'')}:null;n.wk=(o.wk&&typeof o.wk.k==='string')?{k:o.wk.k,c:o.wk.c|0,n:o.wk.n|0}:{k:'',c:0,n:0};n.lw=(o.lw&&typeof o.lw.k==='string')?{k:o.lw.k,m:o.lw.m|0}:{k:'',m:0};n.cap=(o.cap|0)?Math.max(10,Math.min(80,o.cap|0)):30;n.pt={p:(o.pt&&o.pt.p)|0,f:(o.pt&&o.pt.f)|0};n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
+  if(typeof o.name==='string'&&o.name.trim())n.name=o.name.trim().slice(0,30);n.th=o.th|0;n.lv=Math.max(0,Math.min(8,o.lv|0));n.vb=!!o.vb;n.ap=!!o.ap;n.nth=!!o.nth;n.start=DRE.test(o.start||'')?o.start:'';n.ver=typeof o.ver==='string'?o.ver.slice(0,30):'';n.live=o.live&&typeof o.live==='object'?o.live:null;n.coin=o.coin|0;n.cb=o.cb|0;n.rk=o.rk|0;n.czt=+o.czt||0;n.cz=(o.cz&&typeof o.cz==='object')?{bg:String(o.cz.bg||''),pr:String(o.cz.pr||''),ac:String(o.cz.ac||''),ic:String(o.cz.ic||''),fr:String(o.cz.fr||'')}:null;n.wk=(o.wk&&typeof o.wk.k==='string')?{k:o.wk.k,c:o.wk.c|0,n:o.wk.n|0}:{k:'',c:0,n:0};n.lw=(o.lw&&typeof o.lw.k==='string')?{k:o.lw.k,m:o.lw.m|0}:{k:'',m:0};n.cap=(o.cap|0)?Math.max(10,Math.min(80,o.cap|0)):30;n.pt={p:(o.pt&&o.pt.p)|0,f:(o.pt&&o.pt.f)|0};n.pri=Array.isArray(o.pri)?o.pri.filter(x=>typeof x==='string').slice(0,80):[];
   n.unlocked=(Array.isArray(o.unlocked)?o.unlocked:['food']).filter(x=>CATS.some(c=>c.id===x));if(!n.unlocked.length)n.unlocked=['food'];
   n.active=n.unlocked.includes(o.active)?o.active:n.unlocked[0];n.hi=o.hi|0;n.tc=o.tc|0;n.tw=o.tw|0;n.sessions=o.sessions|0;
   if(o.streak&&DRE.test(o.streak.last))n.streak={n:o.streak.n|0,last:o.streak.last};
-  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,pr:o.day.pr|0,fx:o.day.fx|0,n:o.day.n|0,x:o.day.x|0,k:o.day.k|0,b:o.day.b|0,v:o.day.v|0,lg:Array.isArray(o.day.lg)?o.day.lg.slice(-20):[],a:Array.isArray(o.day.a)?o.day.a.filter(x=>typeof x==='string').slice(-600):[],rc:o.day.rc|0,q:o.day.q|0,sk:o.day.sk|0,g:o.day.g|0};return n}
+  if(o.day&&DRE.test(o.day.d))n.day={d:o.day.d,c:o.day.c|0,r:o.day.r|0,pr:o.day.pr|0,fx:o.day.fx|0,n:o.day.n|0,x:o.day.x|0,k:o.day.k|0,b:o.day.b|0,v:o.day.v|0,lg:Array.isArray(o.day.lg)?o.day.lg.slice(-20):[],al:Array.isArray(o.day.al)?o.day.al.slice(-500):[],a:Array.isArray(o.day.a)?o.day.a.filter(x=>typeof x==='string').slice(-600):[],rc:o.day.rc|0,q:o.day.q|0,sk:o.day.sk|0,g:o.day.g|0};return n}
 function merge(a,b){const m=Object.assign({},a),mx=k=>Math.max(a[k]|0,b[k]|0);m.words={};
   new Set([...Object.keys(a.words),...Object.keys(b.words)]).forEach(id=>{const x=a.words[id],y=b.words[id];if(!x||!y){m.words[id]=x||y;return}
     const hx=x.c+x.w,hy=y.c+y.w;m.words[id]=hx>hy?x:hy>hx?y:(x.due>=y.due?x:y)});
-  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!b.vb;m.ap=!!b.ap;m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.start=[a.start,b.start].filter(Boolean).sort()[0]||'';m.ver=a.ver||b.ver||'';m.coin=mx('coin');m.cb=mx('cb');m.rk=mx('rk');{const ca=+a.czt||0,cbt=+b.czt||0;m.cz=cbt>ca?b.cz:a.cz;m.czt=Math.max(ca,cbt)}{const wa=a.wk||{},wb=b.wk||{};m.wk=wa.k===wb.k?{k:wa.k,c:Math.max(wa.c|0,wb.c|0),n:Math.max(wa.n|0,wb.n|0)}:((wa.k||'')>(wb.k||'')?wa:wb);const la=a.lw||{},lb=b.lw||{};m.lw=(la.k||'')>=(lb.k||'')?la:lb}m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
+  m.unlocked=[...new Set([...a.unlocked,...b.unlocked])];m.hi=mx('hi');m.tc=mx('tc');m.tw=mx('tw');m.th=mx('th');m.name=b.name&&b.name!=='Little'?b.name:a.name;m.sessions=mx('sessions');m.lv=b.lv||a.lv||0;m.vb=!!b.vb;m.ap=!!b.ap;m.nth=!!b.nth;m.cap=b.cap||a.cap||30;m.start=[a.start,b.start].filter(Boolean).sort()[0]||'';m.ver=a.ver||b.ver||'';m.live=((a.live&&a.live.t)||0)>=((b.live&&b.live.t)||0)?a.live:b.live;m.coin=mx('coin');m.cb=mx('cb');m.rk=mx('rk');{const ca=+a.czt||0,cbt=+b.czt||0;m.cz=cbt>ca?b.cz:a.cz;m.czt=Math.max(ca,cbt)}{const wa=a.wk||{},wb=b.wk||{};m.wk=wa.k===wb.k?{k:wa.k,c:Math.max(wa.c|0,wb.c|0),n:Math.max(wa.n|0,wb.n|0)}:((wa.k||'')>(wb.k||'')?wa:wb);const la=a.lw||{},lb=b.lw||{};m.lw=(la.k||'')>=(lb.k||'')?la:lb}m.pt={p:Math.max((a.pt||{}).p|0,(b.pt||{}).p|0),f:Math.max((a.pt||{}).f|0,(b.pt||{}).f|0)};m.pri=(b.pri&&b.pri.length?b.pri:a.pri)||[];
   const sa=a.streak,sb=b.streak;m.streak=sa.last===sb.last?{n:Math.max(sa.n,sb.n),last:sa.last}:(sa.last>sb.last?sa:sb);
-  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),...((db.fx|0)>(da.fx|0)?{r:db.r,pr:db.pr|0,fx:db.fx}:(da.fx|0)>(db.fx|0)?{r:da.r,pr:da.pr|0,fx:da.fx}:{r:Math.max(da.r,db.r),pr:Math.max(da.pr|0,db.pr|0),fx:da.fx|0}),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),v:Math.max(da.v|0,db.v|0),lg:((da.lg||[]).length>=(db.lg||[]).length?da.lg:db.lg)||[],a:[...new Set([...(da.a||[]),...(db.a||[])])].slice(-600),rc:Math.max(da.rc|0,db.rc|0),q:Math.max(da.q|0,db.q|0),sk:Math.max(da.sk|0,db.sk|0),g:Math.max(da.g|0,db.g|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
+  const da=a.day,db=b.day;m.day=da.d===db.d?{d:da.d,c:Math.max(da.c,db.c),...((db.fx|0)>(da.fx|0)?{r:db.r,pr:db.pr|0,fx:db.fx}:(da.fx|0)>(db.fx|0)?{r:da.r,pr:da.pr|0,fx:da.fx}:{r:Math.max(da.r,db.r),pr:Math.max(da.pr|0,db.pr|0),fx:da.fx|0}),n:da.k===2||db.k===2?Math.max(da.k===2?da.n:0,db.k===2?db.n:0):Math.max(da.n,db.n),x:Math.max(da.x|0,db.x|0),b:Math.max(da.b|0,db.b|0),v:Math.max(da.v|0,db.v|0),lg:((da.lg||[]).length>=(db.lg||[]).length?da.lg:db.lg)||[],al:((da.al||[]).length>=(db.al||[]).length?da.al:db.al)||[],a:[...new Set([...(da.a||[]),...(db.a||[])])].slice(-600),rc:Math.max(da.rc|0,db.rc|0),q:Math.max(da.q|0,db.q|0),sk:Math.max(da.sk|0,db.sk|0),g:Math.max(da.g|0,db.g|0),k:(da.k===2||db.k===2)?2:0}:(da.d>db.d?da:db);return m}
 let syncT=null,syncing=false,syncMsg='';
 const canSync=()=>SB_URL.startsWith('https://')&&SB_KEY.length>20&&st.sync;
 async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({apikey:SB_KEY,'Content-Type':'application/json'},SB_KEY.startsWith('eyJ')?{Authorization:'Bearer '+SB_KEY}:{}),body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();return t&&t!=='null'?JSON.parse(t):null}
@@ -469,7 +469,11 @@ const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[
 const check=(id,input)=>{const v=norm(input),o=W[id],all=[o.w,...o.alts];if(all.some(x=>norm(x)===v))return'ok';if(v.length>=3&&o.w.length>=4&&lev(v,norm(o.w))<=1)return'almost';return'no'};
 const VSIB=id=>id.replace(/:([23])$/,(m,d)=>d==='2'?':3':':2'),isVb=id=>/^vb-/.test(id);
 function markA(id){const dd=dayo();dd.a=dd.a||[];const i=dd.a.indexOf(id);if(i>=0)dd.a.splice(i,1);dd.a.push(id);if(dd.a.length>600)dd.a.shift()}
-function grade(id,r){markA(id);if(!st.words[id]&&!(isVb(id)&&st.words[VSIB(id)])){dayo().n++;if(isVb(id))dayo().v=(dayo().v|0)+1}const s=st.words[id]||(st.words[id]={b:0,c:0,w:0});
+const hms=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+function logA(id,res,b0,b1,step){const d=dayo();d.al=d.al||[];d.al.push([hms(),id,res,String((S&&S.lt)||'').slice(0,30),step||(S&&S.practice?'pr':view),b0|0,b1|0]);if(d.al.length>500)d.al.splice(0,d.al.length-500)}
+let liveT=0;function liveTouch(label,i,n){if(RO)return;st.live={t:Date.now(),v:view,l:label||'',i:i|0,n:n|0,id:(S&&S.cid)||'',r:(dayo().r|0)+1,pr:!!(S&&S.practice)};clearTimeout(liveT);liveT=setTimeout(()=>save(),400)}
+function grade(id,r){const _b0=st.words[id]?st.words[id].b:0;_grade(id,r);logA(id,r,_b0,st.words[id]?st.words[id].b:0)}
+function _grade(id,r){markA(id);if(!st.words[id]&&!(isVb(id)&&st.words[VSIB(id)])){dayo().n++;if(isVb(id))dayo().v=(dayo().v|0)+1}const s=st.words[id]||(st.words[id]={b:0,c:0,w:0});
   if(S){S.combo=r==='good'?(S.combo|0)+1:0;if(S.combo>(st.cb|0))st.cb=S.combo}
   if(r==='good'){const was=s.b;s.b=Math.min(5,s.b+1);if(was<5&&s.b===5)earn(2);s.c++;st.tc++;dayo().c++}
   else if(r==='ok'){s.b=Math.max(1,s.b);s.c++;st.th=(st.th|0)+1}
@@ -586,9 +590,9 @@ function startPractice(){const seen=ORDER.filter(id=>ws(id));
   if(!seen.length){app.innerHTML=`<div class="card stage"><h2>💪 ฝึกเพิ่ม</h2><p class="tfont">ยังไม่มีคำที่เรียนแล้ว เล่นรอบปกติก่อนนะ</p><button data-act="home">กลับหน้าแรก</button></div>`;return}
   const A=new Set(dayo().a||[]),seenN=id=>(ws(id).c|0)+(ws(id).w|0),srt=a=>a.sort((x,y)=>seenN(x)-seenN(y)||box(x)-box(y)||ws(y).w-ws(x).w),fresh=srt(seen.filter(id=>!A.has(id))),AL=dayo().a||[],old=seen.filter(id=>A.has(id)).sort((x,y)=>AL.indexOf(x)-AL.indexOf(y));const pick=shuf(fresh.slice(0,20)).slice(0,10).concat(old).slice(0,10);
   S={a0:A,nw:[],learn:0,choose:[],ci:0,type:pick,ti:0,res:{},redo:[],hint:0,tries:0,lock:false,practice:true};view='type';R.type()}
-function topbar(label,i,n){return`<div class="top"><span class="step tfont">${label}${S&&S.combo>=3?`<span class="combo">🔥×${S.combo}</span>`:''}</span><div class="bar"><i style="width:${n?i/n*100:0}%"></i></div><button data-act="home" aria-label="ออก" style="min-height:40px;padding:4px 12px">✕</button></div>`}
+function topbar(label,i,n){liveTouch(label,i,n);return`<div class="top"><span class="step tfont">${label}${S&&S.combo>=3?`<span class="combo">🔥×${S.combo}</span>`:''}</span><div class="bar"><i style="width:${n?i/n*100:0}%"></i></div><button data-act="home" aria-label="ออก" style="min-height:40px;padding:4px 12px">✕</button></div>`}
 
-R.learn=()=>{const id=S.nw[S.learn],o=W[id],re=S.learn>=S.nnew;if(st.nth&&o.cz&&!re&&!(S.pre&&S.pre.has(id)))return act('know');const miss=S.miss&&S.miss[id];
+R.learn=()=>{const id=S.nw[S.learn];S.cid=id;const o=W[id],re=S.learn>=S.nnew;if(st.nth&&o.cz&&!re&&!(S.pre&&S.pre.has(id)))return act('know');const miss=S.miss&&S.miss[id];
   app.innerHTML=`${topbar(re?'🔁 สอนใหม่ (คำดื้อ)':'1 · คำใหม่',S.learn,S.nw.length)}<div class="card stage">${o.cz?'':`<div class="pic sm">${P(o)}</div>`}<div class="word">${sw(o)}</div><div class="th">${o.t}${o.cz?' · '+esc(o.p):''}</div>${o.f?`<div class="sen tfont">${o.f.map((v,i)=>i===+o.p[1]-1?`<b style="color:var(--hi,#f5741f)">${esc(v)}</b>`:esc(v)).join(' – ')}</div>`:''}${o.cz?`<div class="sen">${SEN(o,true)}</div>`:''}
   <button class="spk" data-act="say" data-w="${esc(o.w)}">${SPK} ฟังเสียง</button>${miss?`<p class="tfont" style="margin:4px 0">เมื่อกี้น้องพิมพ์ <span class="diff" style="font-size:22px">${o.f?esc(miss):diffHTML(norm(miss),norm(o.w))}</span></p>`:''}
   <p class="mute tfont" style="margin:4px 0">พูดตามดัง ๆ แล้วพิมพ์ตาม 1 ครั้ง${o.f?' (ครบ 3 ช่อง เว้นวรรคคั่น)':''}</p>
@@ -597,7 +601,7 @@ R.learn=()=>{const id=S.nw[S.learn],o=W[id],re=S.learn>=S.nnew;if(st.nth&&o.cz&&
   const i=document.getElementById('lin'),b=document.getElementById('lnb');i.addEventListener('input',()=>{const ok=o.f?vbSplit(i.value).join(' ')===o.f.map(norm).join(' '):norm(i.value)===norm(o.w);b.disabled=!ok;if(ok)b.focus()});
   i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!b.disabled){e.preventDefault();act('lnext')}})};
 
-R.choose=()=>{const id=S.choose[S.ci],o=W[id];if(o.f){S.lock=false;
+R.choose=()=>{const id=S.choose[S.ci];S.cid=id;const o=W[id];if(o.f){S.lock=false;
     app.innerHTML=`${topbar('2 · เติมกริยา',S.ci,S.choose.length)}<div class="card stage"><div class="sen">${SEN(o)}</div>
     <input id="cin" class="ans" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์กริยา" placeholder="type here">
     <div class="row c" style="margin-top:8px"><button data-act="vgu" id="vgb">🤷 ไม่รู้</button><button class="pri" data-act="vsub" id="vsb">ส่งคำตอบ</button></div><div id="fb" class="fb" hidden></div></div>`;
@@ -607,7 +611,7 @@ R.choose=()=>{const id=S.choose[S.ci],o=W[id];if(o.f){S.lock=false;
   <button class="spk" data-act="say" data-w="${esc(o.w)}">${SPK} ฟังเสียง</button>`}
   <div class="opts">${opts.map(x=>`<button data-act="pick" data-id="${x}" class="${o.cz?'wd':''}" aria-label="ตัวเลือก">${o.cz?esc(opts.lab?opts.lab(x):W[x].w):P(W[x])}</button>`).join('')}</div><div id="fb" class="fb" hidden></div></div>`};
 
-R.type=()=>{const redo=S.ti>=S.type.length;const id=redo?S.redo[S.ti-S.type.length]:S.type[S.ti],o=W[id];S.free=!redo&&isLeech(id)?1:0;S.hint=S.free;S.tries=0;S.lock=false;S.maxh=S.free+(norm(o.w).length<=3?1:2);
+R.type=()=>{const redo=S.ti>=S.type.length;const id=redo?S.redo[S.ti-S.type.length]:S.type[S.ti];S.cid=id;const o=W[id];S.free=!redo&&isLeech(id)?1:0;S.hint=S.free;S.tries=0;S.lock=false;S.maxh=S.free+(norm(o.w).length<=3?1:2);
   const total=S.type.length+S.redo.length;
   app.innerHTML=`${topbar(S.practice?'💪 ฝึกเพิ่ม':redo?'3 · พิมพ์ตามอีกรอบ':'3 · พิมพ์คำ',S.ti,total)}<div class="card stage">${o.cz?`<div class="sen">${SEN(o)}</div>${st.nth?THT(o):TH(o)}`:`<div class="pic sm">${P(o)}</div>`}
   ${S.free?'<p class="tfont" style="margin:0">คำดื้อ: ให้ตัวแรกฟรี 💪</p>':''}${redo?`<p class="tfont">คำนี้เมื่อกี้พลาด ลองพิมพ์อีกครั้ง (${o.t})</p>`:''}
@@ -740,6 +744,25 @@ function teachTable(){if(!TALL)return'';const S=TALL,Z='<span class="mute">–</
   h+=row('โควตา',s=>`<td class="ed"><button data-act="tset" data-c="${esc(s.code)}" data-k="cap" data-v="${s.cap-10}" aria-label="ลดโควตา">−10</button> <button data-act="tset" data-c="${esc(s.code)}" data-k="cap" data-v="${s.cap+10}" aria-label="เพิ่มโควตา">+10</button></td>`);
   const det=SECS.map(x=>`<details class="dsec"><summary>${x.l}</summary><div class="tw"><table class="tt trn"><thead><tr><th>ชื่อ</th>${x.rows.map(r=>`<th>${r[0]}</th>`).join('')}</tr></thead><tbody>${OV.map(({s})=>`<tr><td><button data-act="topen" data-c="${esc(s.code)}">${esc(s.name)}</button></td>${x.rows.map(r=>r[1](s)).join('')}</tr>`).join('')}</tbody></table></div></details>`).join('');
   return`${ov}<h3 style="margin:22px 0 4px">รายละเอียด (กดเปิดทีละหมวด)</h3>${det}<p class="note tfont"><span class="tp r">แดง</span> ต้องตาม: ไม่เล่นเกิน 2 วัน · หลัง 20:00 คำใหม่ไม่ครบโควตา · ตอบถูก &lt;70% · ตามหลังเป้าเกินโควตา 1 วัน<br><span class="tp g">เขียว</span> ผ่านทดสอบ &gt;60% (≥10 ข้อ) เลื่อนด่าน · <span class="tp y">เหลือง</span> &lt;30% ด่านพอดี · <span class="tp b">ฟ้า</span> วงทอง ≥+30 เพิ่มโควตาได้ · <span class="tp o">ส้ม</span> Box 1 เกิน 100 ทวนไม่ทัน · <span class="tp p">ม่วง</span> คำติดขัด ≥5<br>กดชื่อเพื่อดูละเอียด</p>`}
+let TSC='',TSD=null,TSI=0;
+async function tstuLoad(){try{const r=await rpc('wa_t_get',{p_pin:TPIN,p_code:TSC});if(r)TSD=r}catch(e){}if(view==='tstu')R.tstu()}
+R.tstu=()=>{app.classList.add('wide');if(!TSD){app.innerHTML='<p class="mute">กำลังโหลด…</p>';return}const o0=st;st=clean(TSD.data);try{
+  const d=st.day&&st.day.d===today()?st.day:{al:[]},AL=(d.al||[]),L=st.live,age=L&&L.t?Math.round((Date.now()-L.t)/1000):1e9;
+  const on=L&&L.v&&!['home','away','done','sum','style','set'].includes(L.v)&&age<90;
+  const ago=age<60?age+' วิที่แล้ว':age<3600?Math.round(age/60)+' นาทีที่แล้ว':age<1e8?'เกิน 1 ชม.':'–';
+  const SL={know:'ทดสอบ',learn:'เรียน',choose:'เลือก',type:'พิมพ์',pr:'ฝึก'};
+  const RI=r=>r==='good'?'<span style="color:var(--ok)">✓</span>':r==='ok'?'<span class="mute">ใบ้</span>':r==='pre-ok'?'<span style="color:var(--ok)">✓ รู้แล้ว</span>':'<span style="color:var(--acc)">✗</span>';
+  const bad=new Set(AL.filter(a=>['bad','fail','pre-no'].includes(a[2])).map(a=>a[1]));
+  let scr;if(on&&L.id&&W[L.id]){const o=W[L.id],la=[...AL].reverse().find(a=>a[1]===L.id);
+    scr=`<div class="mute tfont" style="font-size:13px">${L.pr?'💪 ฝึกเพิ่ม':'รอบ '+L.r+'/5'} · ${esc(L.l)} · ${(L.i|0)+1}/${L.n|0}</div><div class="card" style="margin-top:8px;text-align:center">${o.cz?`<div class="sen" style="font-size:18px">${SEN(o)}</div><p class="tfont mute" style="margin:6px 0 0">ความหมาย: <b style="color:var(--ink)">${esc(o.t||'')}</b></p>`:`<div style="font-size:48px">${P(o)}</div><p class="tfont">${esc(o.t||'')}</p>`}
+    <div class="tfont" style="margin-top:10px;font-size:15px">คำตอบ: <b>${esc(o.w)}</b></div>${la?`<div class="tfont" style="margin-top:4px">${RI(la[2])} ${la[3]&&la[2]!=='good'?'พิมพ์ "'+esc(la[3])+'"':''}</div>`:'<div class="mute tfont" style="margin-top:4px">ยังไม่ได้ตอบข้อนี้</div>'}</div>`}
+  else scr=`<div class="card" style="text-align:center"><div style="font-size:40px">${L&&L.v==='home'&&age<300?'🏠':'💤'}</div><p class="tfont">${L&&L.v==='home'&&age<300?'เปิดแอปอยู่ที่หน้าแรก':'ไม่ได้เล่นอยู่'}</p></div>`;
+  const feed=AL.length?[...AL].reverse().map(a=>`<div style="display:grid;grid-template-columns:72px minmax(90px,1fr) 52px 56px minmax(0,1.4fr) 70px;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:center"><span class="mute">${a[0]}</span><b>${esc(W[a[1]]?W[a[1]].w:a[1])}</b><span class="mute">${SL[a[4]]||a[4]}</span>${RI(a[2])}<span class="mute">${a[3]&&!['good','pre-ok'].includes(a[2])?esc(a[3]):''}</span><span class="mute">${a[5]!==a[6]?'Box '+a[5]+'→'+a[6]:a[4]==='pr'?'–':'Box '+a[6]}</span></div>`).join(''):'<p class="mute">วันนี้ยังไม่ได้ตอบ</p>';
+  const ids=Object.keys(st.words).filter(id=>W[id]),col=b=>ids.filter(id=>Math.max(1,st.words[id].b|0)===b).sort((x,y)=>(st.words[y].w|0)-(st.words[x].w|0));
+  const BX=[1,2,3,4,5].map(b=>{const L2=col(b);return`<div style="background:var(--bg);border-radius:12px;padding:8px;min-width:0"><div style="margin-bottom:6px"><span class="sw-box" style="display:inline-block;padding:2px 10px;border-radius:99px;background:${BC[b-1]};color:${b>=4?'#fff':'var(--ink)'};font-weight:700">Box ${b}</span> <span class="mute">${L2.length}</span></div>${L2.map(id=>`<span style="display:inline-block;font-size:14px;padding:2px 8px;margin:2px;border-radius:8px;background:var(--card);border:1.5px solid ${bad.has(id)?'var(--acc)':'var(--line)'}">${esc(W[id].w)}${(st.words[id].w|0)>=3?' 🧱':''}</span>`).join('')}</div>`}).join('');
+  app.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">${esc(DN())} · ด่าน ${st.lv|0}</h2><div class="row"><span class="mute tfont">${on?'🟢 กำลังเล่น':'⚪'} · อัปเดต ${ago}</span><button data-act="home">กลับ</button></div></div>
+  <div style="display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start"><div>${scr}</div><div class="card"><h3 style="margin:0 0 6px">วันนี้ตอบไป ${AL.length} ข้อ <span class="mute tfont" style="font-size:13px">(ล่าสุดอยู่บน)</span></h3><div style="max-height:420px;overflow:auto">${feed}</div></div></div>
+  <h3 style="margin:20px 0 8px">คำทั้งหมด ${ids.length} คำ ตามกล่อง <span class="mute tfont" style="font-size:13px">· 🧱 ผิดบ่อย · กรอบแดง = วันนี้ตอบผิด</span></h3><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px">${BX}</div>`}finally{st=o0}};
 R.teach=(auto=true)=>{app.classList.add('wide');chips.innerHTML='<span class="chip">👀 โหมดครู · ดูอย่างเดียว</span>';
   app.innerHTML=`<div class="card" style="margin-bottom:16px"><h2>📊 ภาพรวมนักเรียนทุกคน</h2><div class="row" style="margin-top:10px"><input id="tpin" type="password" value="${esc(TPIN)}" placeholder="รหัสครู" autocomplete="current-password" aria-label="รหัสครู" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg);width:160px"><button class="pri" data-act="tall">${TALL?'รีเฟรช':'โหลด'}</button><span class="note tfont">${esc(TAMSG)}</span></div>${teachTable()}</div><div class="card" style="max-width:760px;margin:0 auto"><h2>ดูความคืบหน้าของนักเรียน</h2><p class="note tfont">ใส่รหัสซิงค์ของน้อง หน้านี้ดูได้อย่างเดียว ไม่บันทึกและไม่แก้ข้อมูลของน้อง</p>
   <div class="row" style="margin-top:10px"><input id="tcode" class="grow" value="${esc(TC)}" placeholder="xxxx-xxxxxxxxxx" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="รหัสซิงค์" style="font-size:16px;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)"><button class="pri" data-act="tload">ดูผล</button></div>
@@ -767,7 +790,7 @@ function act(a,el,gave){
   if(a==='home')return go(RO&&!PV?'teach':'home');
   if(a==='tload')return teachLoad();
   if(a==='tall')return teachAll();
-  if(a==='topen'){const i=document.getElementById('tcode');if(i)i.value=el.dataset.c;teachLoad().then(()=>{const o=document.getElementById('tout');if(o)o.scrollIntoView({behavior:'smooth'})});return}
+  if(a==='topen'){TSC=el.dataset.c;TSD=null;go('tstu');tstuLoad();clearInterval(TSI);TSI=setInterval(()=>{if(view==='tstu')tstuLoad();else clearInterval(TSI)},5000);return}
   if(a==='tset'){const k=el.dataset.k,v=+el.dataset.v;return teachSet(el.dataset.c,{[k]:k==='nth'||k==='vb'||k==='ap'?!!v:v})}
   if(a==='tnew'){const nm=document.getElementById('nname').value.trim().slice(0,30),m=document.getElementById('nmsg');if(!nm){m.textContent='ใส่ชื่อก่อน';return}
     const code=newCode(nm),d=fresh();d.name=nm;d.sync=code;d.lv=+(document.getElementById('nlv')||{}).value||0;d.vb=!!(document.getElementById('nvb')||{}).checked;m.textContent='กำลังสร้าง…';
@@ -788,9 +811,9 @@ function act(a,el,gave){
     <input id="kin" ${o.f?'type="hidden"':'class="ans"'} autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="พิมพ์คำ" placeholder="type here">
     <div class="row c" style="margin-top:8px"><button data-act="kback" id="kbb">🤷 ไม่รู้ ดูคำ</button><button class="pri" data-act="ksub" id="ksb">ส่งคำตอบ</button></div><div id="fb" class="fb" hidden></div></div>`;
     if(o.f){vfBind(()=>act('ksub'));return}const k=document.getElementById('kin');k.focus();k.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('ksub')}});return}
-  if(a==='kback'){(S.pre=S.pre||new Set()).add(S.nw[S.learn]);st.pt=st.pt||{p:0,f:0};st.pt.f++;save();return R.learn()}
+  if(a==='kback'){(S.pre=S.pre||new Set()).add(S.nw[S.learn]);S.lt=(document.getElementById('kin')||{}).value||'(ไม่รู้)';logA(S.nw[S.learn],'pre-no',0,0,'know');st.pt=st.pt||{p:0,f:0};st.pt.f++;save();return R.learn()}
   if(a==='ksub'){if(S.lock)return;const id=S.nw[S.learn],o=W[id],k=document.getElementById('kin'),vf=o.f?[0,1,2].map(i=>document.getElementById('vf'+i)):null;if(vf){const e=vf.find(x=>!x.value.trim());if(e)return e.focus();k.value=vf.map(x=>x.value.trim()).join(' – ')}if(!k.value.trim())return k.focus();S.lock=true;k.readOnly=true;if(vf)vf.forEach(x=>x.readOnly=true);['kbb','ksb'].forEach(x=>document.getElementById(x).disabled=true);say(o.f?o.f.join(', '):o.w);
-    if(vf?vbCheck(o,vf.map(x=>x.value))==='ok':check(id,k.value)==='ok'){const ids=o.f?CATS.find(c=>c.id===o.cat).words.filter(x=>W[x].f&&W[x].f[0]===o.f[0]):[id];st.pt=st.pt||{p:0,f:0};st.pt.p++;ids.forEach(x=>{if(!st.words[x])st.words[x]={b:3,c:1,w:0,due:addDays(INT[3])};S.choose=S.choose.filter(y=>y!==x);S.type=S.type.filter(y=>y!==x);const j=S.nw.indexOf(x);if(j>=0){S.nw.splice(j,1);S.nnew--;if(j<S.learn)S.learn--}});save();
+    if(vf?vbCheck(o,vf.map(x=>x.value))==='ok':check(id,k.value)==='ok'){S.lt=k.value;logA(id,'pre-ok',0,3,'know');const ids=o.f?CATS.find(c=>c.id===o.cat).words.filter(x=>W[x].f&&W[x].f[0]===o.f[0]):[id];st.pt=st.pt||{p:0,f:0};st.pt.p++;ids.forEach(x=>{if(!st.words[x])st.words[x]={b:3,c:1,w:0,due:addDays(INT[3])};S.choose=S.choose.filter(y=>y!==x);S.type=S.type.filter(y=>y!==x);const j=S.nw.indexOf(x);if(j>=0){S.nw.splice(j,1);S.nnew--;if(j<S.learn)S.learn--}});save();
       return fb('g','เก่ง! ข้ามคำนี้ไปก่อน จะกลับมาถามอีกใน 7 วัน (ไม่นับโควตาคำใหม่)','knext')}
     (S.miss=S.miss||{})[id]=k.value;return act('kback')}
   if(a==='knext'){if(S.learn<S.nw.length)return R.learn();if(!S.choose.length&&!S.type.length)return startSession();view=S.choose.length?'choose':'type';return R[view]()}
@@ -800,7 +823,7 @@ function act(a,el,gave){
     if(!S.choose.slice(S.ci+1).includes(id))S.choose.push(id);
     const why=o.p==='V2'?'ประโยคอดีต (past simple) → ใช้ช่อง 2':'มี have/has/had หรือ be (perfect / passive) → ใช้ช่อง 3';
     return fb('b',`คำตอบคือ <b>${esc(o.w)}</b> — ${why}<div class="tfont" style="margin-top:4px">${o.f.map(esc).join(' – ')}</div>`,'cnext')}
-  if(a==='pick'){if(S.lock)return;S.lock=true;const id=S.choose[S.ci],ok=el.dataset.id===id;
+  if(a==='pick'){if(S.lock)return;S.lock=true;const id=S.choose[S.ci],ok=el.dataset.id===id;S.lt=W[el.dataset.id]?W[el.dataset.id].w:'';
     document.querySelectorAll('.opts button').forEach(b=>{if(b.dataset.id===id)b.classList.add('good');else if(b===el)b.classList.add('bad')});
     say(W[id].w);if(S.mcq&&S.mcq.has(id)&&!S.mcd.has(id)){S.mcd.add(id);const r=ok?'good':'bad';grade(id,r);S.res[id]=r;if(!ok)return fb('b',`ยังไม่ใช่ — คำนี้คือ <span class="tfont">${W[id].t}</span> · ลดลง 1 กล่อง`,'cnext')}if(ok)return setTimeout(()=>act('cnext'),700);
     if(!(S.mcq&&S.mcq.has(id))&&!S.choose.slice(S.ci+1).includes(id))S.choose.push(id);
@@ -808,15 +831,15 @@ function act(a,el,gave){
   if(a==='cnext'){S.ci++;if(S.ci<S.choose.length)return R.choose();if(!S.type.length)return go('done');view='type';return R.type()}
   if(a==='hint'){if(S.lock)return;const o=W[curType()];if(S.hint<S.maxh){S.hint++;slots(o.w,S.hint)}document.getElementById('hl').textContent=S.maxh-S.hint;if(S.hint>=S.maxh)el.disabled=true;document.getElementById('ans').focus();return}
   if(a==='giveup'){if(S.lock)return;document.getElementById('ans').value='';[0,1,2].forEach(i=>{const x=document.getElementById('vf'+i);if(x)x.value=''});return act('submit',null,true)}
-  if(a==='submit'){if(S.lock)return;const id=curType(),o=W[id],inp=document.getElementById('ans'),vf=o.f?[0,1,2].map(i=>document.getElementById('vf'+i)):null;if(vf){const e=vf.find(x=>!x.value.trim());if(e&&!gave)return e.focus();inp.value=vf.map(x=>x.value.trim()).join(' – ')}const v=inp.value;if(!v.trim()&&!gave)return inp.focus();
+  if(a==='submit'){if(S.lock)return;const id=curType(),o=W[id],inp=document.getElementById('ans'),vf=o.f?[0,1,2].map(i=>document.getElementById('vf'+i)):null;if(vf){const e=vf.find(x=>!x.value.trim());if(e&&!gave)return e.focus();inp.value=vf.map(x=>x.value.trim()).join(' – ')}const v=inp.value;if(!v.trim()&&!gave)return inp.focus();S.lt=gave?'(ไม่รู้)':v;
     const redo=S.ti>=S.type.length,r=gave?'no':vf?vbCheck(o,vf.map(x=>x.value)):check(id,v);S.tries++;
     if(r==='almost'&&S.tries<3){S.misspell=v;inp.select();return fb('m','เกือบแล้ว! สะกดผิดนิดเดียว ลองอีกที (ไม่เสียใบ้)')}
     S.lock=true;inp.readOnly=true;if(vf)vf.forEach(x=>x.readOnly=true);['hintb','subb','gub'].forEach(x=>document.getElementById(x).disabled=true);say(o.f?o.f.join(', '):o.w);
     const first=!redo&&!S.res[id];
-    if(r==='ok'){const clean1=S.tries===1&&S.hint<=S.free;if(first){const g=clean1?'good':'ok';S.res[id]=g;if(S.practice){markA(id);if(clean1)dayo().c++;save()}else{grade(id,g);if(S.misspell){logErr(id,'s',S.misspell);save()}}}S.misspell='';
+    if(r==='ok'){const clean1=S.tries===1&&S.hint<=S.free;if(first){const g=clean1?'good':'ok';S.res[id]=g;if(S.practice){markA(id);logA(id,g,box(id),box(id),'pr');if(clean1)dayo().c++;save()}else{grade(id,g);if(S.misspell){logErr(id,'s',S.misspell);save()}}}S.misspell='';
       return fb('g',`${clean1?'ถูกต้อง!':'ถูก แต่ใช้ตัวช่วย — คำนี้ยังอยู่กล่องเดิม'} <span class="tfont">${o.t}</span>${o.f?VBL(o):`<div class="word" style="font-size:36px">${sw(o)}</div>`}`,'tnext')}
     const cl=gave?{t:'f'}:vf?{t:'v'}:classify(id,v);S.misspell='';
-    if(first){S.res[id]='fail';if(S.practice){markA(id);save()}if(!S.practice){grade(id,'fail');logErr(id,cl.t,gave?'(ไม่รู้)':v,cl.o);save()}S.redo.push(id)}
+    if(first){S.res[id]='fail';if(S.practice){markA(id);logA(id,'fail',box(id),box(id),'pr');save()}if(!S.practice){grade(id,'fail');logErr(id,cl.t,gave?'(ไม่รู้)':v,cl.o);save()}S.redo.push(id)}
     let why='';
     if(cl.t==='s')why=`<p class="tfont" style="margin:4px 0">สะกดผิด — น้องพิมพ์ <span class="diff" style="font-size:22px">${diffHTML(norm(v),norm(o.w))}</span></p>`;
     else if(cl.t==='v')why=`<p class="tfont" style="margin:4px 0">น้องพิมพ์: ${vf.map((x,i)=>norm(x.value)===norm(o.f[i])?esc(x.value)+' ✅':'<s>'+esc(x.value)+'</s> ❌').join(' – ')}</p>`;
@@ -839,7 +862,7 @@ function setManifest(){try{if(RO||!st.sync)return;const base=location.origin+loc
   if(!location.hash)history.replaceState(null,'',location.pathname+'#'+st.sync)}catch(e){}}
 if(PV){st=fresh();st.sync=PVC;app.innerHTML='<p class="mute">กำลังโหลดหน้าของน้อง…</p>';rpc('wa_get',{p_code:PVC}).then(r=>{if(r){st=clean(r);st.sync=PVC}applyTheme();go('home')}).catch(()=>{app.innerHTML='<p>โหลดไม่สำเร็จ</p>'})}
 else if(RO){st=fresh();go('teach')}else{applyTheme();checkUnlock();go('home');setManifest()}
-doSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){doSync();checkVer()}});
+doSync();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){doSync();checkVer()}else if(!RO){st.live={t:Date.now(),v:'away'};save()}});
 setTimeout(checkVer,3000);setInterval(checkVer,10*60*1000);
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
